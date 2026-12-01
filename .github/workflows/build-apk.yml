@@ -1,4 +1,4 @@
-name: Build 3 Play Store Flutter Apps (Patient, Doctor, Assistant)
+name: Build 3 Play Store Flutter Apps (D.I. Khan Care, Doctor, Assistant)
 
 on:
   push:
@@ -20,15 +20,15 @@ jobs:
       matrix:
         include:
           - role: patient
-            app_name: Patient
+            app_name: D.I. Khan Care
             package_id: io.dikhancare.app
-            artifact_prefix: DIK-Care-Patient
+            artifact_prefix: DIK-Care
           - role: doctor
-            app_name: Doctor
+            app_name: D.I. Khan Care Doctor
             package_id: io.dikhancare.doctor
             artifact_prefix: DIK-Care-Doctor
           - role: assistant
-            app_name: Assistant
+            app_name: D.I. Khan Care Assistant
             package_id: io.dikhancare.assistant
             artifact_prefix: DIK-Care-Assistant
 
@@ -155,7 +155,7 @@ jobs:
       - name: Download All 3 APKs
         uses: actions/download-artifact@v4
         with:
-          pattern: DIK-Care-*-APK
+          pattern: DIK-Care*-APK
           path: release-apks
           merge-multiple: true
 
@@ -163,14 +163,14 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-app-v1.0
-          name: "D.I. Khan Care Mobile Apps v1.0 (Patient, Doctor & Assistant)"
+          name: "D.I. Khan Care Mobile Apps v1.0 (D.I. Khan Care, Doctor & Assistant)"
           body: |
             ### 📱 D.I. Khan Care Native Flutter Android Apps (3 Separate Play Store Builds)
             All 3 apps run on Dart/Flutter and connect to the shared backend (`https://dikhancare.io/api/v1`).
 
-            - **Patient App (`io.dikhancare.app`):** `DIK-Care-Patient-v1.0.apk` (Browse Doctors, Book Free OTP Token, Track Slip & Live Queue)
-            - **Doctor App (`io.dikhancare.doctor`):** `DIK-Care-Doctor-v1.0.apk` (Doctor Sign-In, Live Patient Queue & Clinic Analytics)
-            - **Assistant App (`io.dikhancare.assistant`):** `DIK-Care-Assistant-v1.0.apk` (Reception Queue Approval, Fee Collection & Walk-In Desk)
+            - **D.I. Khan Care (`io.dikhancare.app`):** `DIK-Care-v1.0.apk` (Browse Doctors, Book Free OTP Token, Track Slip & Live Queue)
+            - **D.I. Khan Care Doctor (`io.dikhancare.doctor`):** `DIK-Care-Doctor-v1.0.apk` (Doctor Sign-In, Live Patient Queue & Clinic Analytics)
+            - **D.I. Khan Care Assistant (`io.dikhancare.assistant`):** `DIK-Care-Assistant-v1.0.apk` (Reception Queue Approval, Fee Collection & Walk-In Desk)
           files: release-apks/*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

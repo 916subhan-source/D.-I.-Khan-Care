@@ -4,7 +4,7 @@ enum AppRole {
   patient(
     id: 'patient',
     appTitle: 'D.I. Khan Care',
-    subtitle: 'Patient Appointments & Live Queue',
+    subtitle: 'Doctor Appointments & Live Queue',
     packageId: 'io.dikhancare.app',
   ),
   doctor(

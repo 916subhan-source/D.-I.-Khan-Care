@@ -5,7 +5,7 @@ Separate native mobile codebase written in **Dart / Flutter**, sharing the live 
 ## 3 Separate Google Play Store Builds (`APP_ROLE`)
 One Dart codebase compiles into 3 distinct Play Store applications via `--dart-define=APP_ROLE=<role>`:
 
-1. **Patient App (`io.dikhancare.app`) — `APP_ROLE=patient`**
+1. **D.I. Khan Care (`io.dikhancare.app`) — `APP_ROLE=patient`**
    - Browse PMDC-verified specialists, search/filter, Google Maps clinic directions
    - 2-step OTP booking flow with instant digital token slip
    - Track appointment slip & view live waiting room queue

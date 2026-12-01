@@ -76,3 +76,14 @@ scratch/
 .user_uploaded/
 cloudflared.exe
 dikhan_care.db.bak
+
+# Flutter / Android mobile artifacts & signing keys
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/build/
+mobile/android/
+*.jks
+*.keystore
+*.aab
+*.apk

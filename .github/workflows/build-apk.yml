@@ -1,10 +1,10 @@
-name: Build Android App Bundle & APK (D.I. Khan Care)
+name: Build Flutter Android App (Play Store AAB & APK)
 
 on:
   push:
     branches: [ main ]
     paths:
-      - 'frontend/**'
+      - 'mobile/**'
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
@@ -12,8 +12,8 @@ permissions:
   contents: write
 
 jobs:
-  build-android:
-    name: Build Play Store AAB & APK
+  build-flutter-android:
+    name: Build Flutter Play Store AAB & APK
     runs-on: ubuntu-latest
 
     steps:
@@ -22,63 +22,112 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Java 21
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
+          java-version: '17'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Frontend Dependencies & Build
-        run: |
-          cd frontend
-          npm ci || npm install
-          npm run build
+      - name: Setup Flutter (Stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
 
-      - name: Initialize Capacitor Android Project
-        run: |
-          cd frontend
-          npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7
-          npx cap init "D.I. Khan Care" "io.dikhancare.app" --web-dir "dist"
-          npx cap add android
-          npx cap sync android
-
-      - name: Configure Target SDK 35, Versioning & App Icons
+      - name: Generate Android Scaffold & Configure Play Store Metadata
         env:
-          BUILD_NUMBER: ${{ github.run_number }}
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          rm -rf /tmp/android_scaffold
+          flutter create --org io.dikhancare --project-name dikhan_care --platforms=android --no-pub /tmp/android_scaffold
+          rm -rf mobile/android
+          cp -r /tmp/android_scaffold/android mobile/android
+
+          HAS_KEYSTORE="false"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > mobile/android/app/release-keystore.jks
+            HAS_KEYSTORE="true"
+          fi
+          echo "signed=$HAS_KEYSTORE" >> $GITHUB_ENV
+
           python3 - << 'EOF'
           import os, re, subprocess
           subprocess.check_call(["python3", "-m", "pip", "install", "--quiet", "pillow"])
           from PIL import Image
 
-          # 1. Enforce compileSdkVersion = 35 and targetSdkVersion = 35 (Google Play Store requirement)
-          vars_path = "frontend/android/variables.gradle"
-          if os.path.exists(vars_path):
-              with open(vars_path, "r") as f:
-                  txt = f.read()
-              txt = re.sub(r"compileSdkVersion\s*=\s*\d+", "compileSdkVersion = 35", txt)
-              txt = re.sub(r"targetSdkVersion\s*=\s*\d+", "targetSdkVersion = 35", txt)
-              txt = re.sub(r"minSdkVersion\s*=\s*\d+", "minSdkVersion = 24", txt)
-              with open(vars_path, "w") as f:
-                  f.write(txt)
+          # 1. Update AndroidManifest.xml (App Label + INTERNET permission)
+          manifest_path = "mobile/android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r") as f:
+              m = f.read()
+          m = re.sub(r'android:label="[^"]+"', 'android:label="D.I. Khan Care"', m)
+          if "android.permission.INTERNET" not in m:
+              m = m.replace("<application", '<uses-permission android:name="android.permission.INTERNET"/>\n    <application', 1)
+          with open(manifest_path, "w") as f:
+              f.write(m)
 
-          # 2. Set dynamic incrementing versionCode & versionName
-          build_num = int(os.environ.get("BUILD_NUMBER", "1"))
-          gradle_path = "frontend/android/app/build.gradle"
-          with open(gradle_path, "r") as f:
-              g = f.read()
-          g = re.sub(r"versionCode\s+\d+", f"versionCode {build_num}", g)
-          g = re.sub(r'versionName\s+"[^"]+"', f'versionName "1.0.{build_num}"', g)
-          with open(gradle_path, "w") as f:
-              f.write(g)
+          # 2. Enforce applicationId = io.dikhancare.app, compileSdk = 35, targetSdk = 35, minSdk = 24
+          has_keystore = os.environ.get("KEYSTORE_B64", "") != "" and os.environ.get("KEYSTORE_PASS", "") != ""
+          kts_path = "mobile/android/app/build.gradle.kts"
+          groovy_path = "mobile/android/app/build.gradle"
+
+          if os.path.exists(kts_path):
+              with open(kts_path, "r") as f:
+                  g = f.read()
+              g = re.sub(r'applicationId\s*=\s*"[^"]+"', 'applicationId = "io.dikhancare.app"', g)
+              g = re.sub(r'compileSdk\s*=\s*[^\s]+', 'compileSdk = 35', g)
+              g = re.sub(r'targetSdk\s*=\s*[^\s]+', 'targetSdk = 35', g)
+              g = re.sub(r'minSdk\s*=\s*[^\s]+', 'minSdk = 24', g)
+              if has_keystore:
+                  signing_block = """
+          signingConfigs {
+              create("release") {
+                  storeFile = file("release-keystore.jks")
+                  storePassword = System.getenv("KEYSTORE_PASS")
+                  keyAlias = System.getenv("KEY_ALIAS")
+                  keyPassword = System.getenv("KEY_PASS")
+              }
+          }
+          """
+                  g = g.replace("buildTypes {", signing_block + "\n    buildTypes {", 1)
+                  g = re.sub(
+                      r'signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)',
+                      'signingConfig = signingConfigs.getByName("release")',
+                      g,
+                  )
+              with open(kts_path, "w") as f:
+                  f.write(g)
+          elif os.path.exists(groovy_path):
+              with open(groovy_path, "r") as f:
+                  g = f.read()
+              g = re.sub(r'applicationId\s+"[^"]+"', 'applicationId "io.dikhancare.app"', g)
+              g = re.sub(r'compileSdk(?:Version)?\s*=?\s*[^\s]+', 'compileSdk = 35', g)
+              g = re.sub(r'targetSdk(?:Version)?\s*=?\s*[^\s]+', 'targetSdk = 35', g)
+              g = re.sub(r'minSdk(?:Version)?\s*=?\s*[^\s]+', 'minSdk = 24', g)
+              if has_keystore:
+                  signing_block = """
+          signingConfigs {
+              release {
+                  storeFile file("release-keystore.jks")
+                  storePassword System.getenv("KEYSTORE_PASS")
+                  keyAlias System.getenv("KEY_ALIAS")
+                  keyPassword System.getenv("KEY_PASS")
+              }
+          }
+          """
+                  g = g.replace("buildTypes {", signing_block + "\n    buildTypes {", 1)
+                  g = re.sub(
+                      r'signingConfig\s*=?\s*signingConfigs\.debug',
+                      'signingConfig signingConfigs.release',
+                      g,
+                  )
+              with open(groovy_path, "w") as f:
+                  f.write(g)
 
           # 3. Generate launcher icons from frontend/public/icon-512.png
           icon_src = "frontend/public/icon-512.png"
@@ -91,74 +140,40 @@ jobs:
                   "mipmap-xxhdpi": 144,
                   "mipmap-xxxhdpi": 192,
               }
-              res_dir = "frontend/android/app/src/main/res"
+              res_dir = "mobile/android/app/src/main/res"
               for folder, px in sizes.items():
                   out_dir = os.path.join(res_dir, folder)
                   os.makedirs(out_dir, exist_ok=True)
-                  resized = img.resize((px, px), Image.Resampling.LANCZOS)
-                  resized.save(os.path.join(out_dir, "ic_launcher.png"))
-                  resized.save(os.path.join(out_dir, "ic_launcher_round.png"))
-                  resized.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
-          print(f"Configured Android SDK 35, versionCode={build_num}, launcher icons ready.")
+                  img.resize((px, px), Image.Resampling.LANCZOS).save(os.path.join(out_dir, "ic_launcher.png"))
+          print("Configured Flutter Android build (SDK 35, io.dikhancare.app, icons).")
           EOF
 
-      - name: Configure Release Signing (if Play Store secrets exist)
-        id: signing
+      - name: Run Flutter Pub Get, Analyze & Tests
+        run: |
+          cd mobile
+          flutter pub get
+          flutter analyze
+          flutter test
+
+      - name: Build Play Store AAB & Release APK
         env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          BUILD_NUMBER: ${{ github.run_number }}
           KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > frontend/android/app/release-keystore.jks
-            cat << 'EOF' >> frontend/android/app/build.gradle
+          cd mobile
+          flutter build appbundle --release --build-name="1.0.${BUILD_NUMBER}" --build-number="${BUILD_NUMBER}"
+          flutter build apk --release --build-name="1.0.${BUILD_NUMBER}" --build-number="${BUILD_NUMBER}"
 
-          android {
-              signingConfigs {
-                  release {
-                      storeFile file("release-keystore.jks")
-                      storePassword System.getenv("KEYSTORE_PASS")
-                      keyAlias System.getenv("KEY_ALIAS")
-                      keyPassword System.getenv("KEY_PASS")
-                  }
-              }
-              buildTypes {
-                  release {
-                      signingConfig signingConfigs.release
-                  }
-              }
-          }
-          EOF
-            echo "signed=true" >> $GITHUB_OUTPUT
-          else
-            echo "signed=false" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Build Android App Bundle (.aab) and APK
-        env:
-          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: Prepare Artifacts
         run: |
-          cd frontend/android
-          chmod +x ./gradlew
-          ./gradlew bundleRelease --stacktrace
-          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
-            ./gradlew assembleRelease --stacktrace
+          if [ "${{ env.signed }}" = "true" ]; then
+            cp mobile/build/app/outputs/bundle/release/app-release.aab DIK-Care-PlayStore-signed.aab
           else
-            ./gradlew assembleDebug --stacktrace
+            cp mobile/build/app/outputs/bundle/release/app-release.aab DIK-Care-PlayStore-unsigned.aab
           fi
-
-      - name: Collect Build Artifacts
-        run: |
-          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
-            cp frontend/android/app/build/outputs/bundle/release/app-release.aab DIK-Care-PlayStore-signed.aab
-            cp frontend/android/app/build/outputs/apk/release/app-release.apk DIK-Care-v1.0.apk
-          else
-            cp frontend/android/app/build/outputs/bundle/release/app-release.aab DIK-Care-PlayStore-unsigned.aab
-            cp frontend/android/app/build/outputs/apk/debug/app-debug.apk DIK-Care-v1.0.apk
-          fi
+          cp mobile/build/app/outputs/flutter-apk/app-release.apk DIK-Care-v1.0.apk
 
       - name: Upload Play Store AAB Artifact
         uses: actions/upload-artifact@v4
@@ -177,14 +192,15 @@ jobs:
         if: github.ref == 'refs/heads/main'
         with:
           tag_name: android-app-v1.0
-          name: "D.I. Khan Care Mobile App v1.0 (Android APK)"
+          name: "D.I. Khan Care Mobile App v1.0 (Flutter Android)"
           body: |
-            ### 📱 D.I. Khan Care Android Mobile App
-            Download and install the official D.I. Khan Care Android application directly onto any Android phone.
+            ### 📱 D.I. Khan Care Android Mobile App (Built with Flutter / Dart)
+            Download and install the official D.I. Khan Care native Android application.
 
+            - **Technology:** Flutter & Dart (Native Mobile Codebase)
             - **Package:** `io.dikhancare.app`
             - **Version:** `1.0.${{ github.run_number }}`
-            - **Features:** Instant Doctor Booking, Live Queue Digital Tokens, SMS & WhatsApp Notifications.
+            - **Backend:** Shared API (`https://dikhancare.io/api/v1`)
           files: DIK-Care-v1.0.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

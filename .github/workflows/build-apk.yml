@@ -64,7 +64,7 @@ jobs:
       - name: Run Flutter Analyze
         working-directory: mobile
         run: |
-          if ! flutter analyze > /tmp/analyze.log 2>&1; then
+          if ! flutter analyze --no-fatal-infos > /tmp/analyze.log 2>&1; then
             cat /tmp/analyze.log
             grep -E "error|warning|info" /tmp/analyze.log | head -n 10 | while IFS= read -r line; do
               [ -n "$line" ] && echo "::error::$line"

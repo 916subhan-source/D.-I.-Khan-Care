@@ -57,12 +57,17 @@ jobs:
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: python3 mobile/tool/configure_android.py
 
-      - name: Run Flutter Pub Get, Analyze & Tests
-        run: |
-          cd mobile
-          flutter pub get
-          flutter analyze
-          flutter test
+      - name: Run Flutter Pub Get
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Run Flutter Analyze
+        working-directory: mobile
+        run: flutter analyze
+
+      - name: Run Flutter Tests
+        working-directory: mobile
+        run: flutter test
 
       - name: Build Play Store AAB & Release APK
         env:

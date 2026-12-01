@@ -11,7 +11,9 @@ void main() {
 }
 
 class DikhanCareApp extends StatelessWidget {
-  const DikhanCareApp({super.key});
+  final ApiService? api;
+
+  const DikhanCareApp({super.key, this.api});
 
   @override
   Widget build(BuildContext context) {
@@ -32,26 +34,29 @@ class DikhanCareApp extends StatelessWidget {
           scrolledUnderElevation: 1,
         ),
       ),
-      home: const MainNavigationShell(),
+      home: MainNavigationShell(api: api),
     );
   }
 }
 
 class MainNavigationShell extends StatefulWidget {
-  const MainNavigationShell({super.key});
+  final ApiService? api;
+
+  const MainNavigationShell({super.key, this.api});
 
   @override
   State<MainNavigationShell> createState() => _MainNavigationShellState();
 }
 
 class _MainNavigationShellState extends State<MainNavigationShell> {
-  final ApiService _api = ApiService();
+  late final ApiService _api;
   int _tabIndex = 0;
   bool _ready = false;
 
   @override
   void initState() {
     super.initState();
+    _api = widget.api ?? ApiService();
     _init();
   }
 

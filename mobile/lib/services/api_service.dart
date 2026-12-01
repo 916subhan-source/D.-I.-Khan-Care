@@ -19,8 +19,11 @@ class ApiService {
   static const String _userKey = 'dikhan_staff_user';
   static const Duration _timeout = Duration(seconds: 20);
 
+  final http.Client _client;
   String? _accessToken;
   StaffUser? _currentUser;
+
+  ApiService({http.Client? client}) : _client = client ?? http.Client();
 
   String? get accessToken => _accessToken;
   StaffUser? get currentUser => _currentUser;
@@ -31,7 +34,8 @@ class ApiService {
     final rawUser = prefs.getString(_userKey);
     if (rawUser != null && rawUser.isNotEmpty) {
       try {
-        _currentUser = StaffUser.fromJson(jsonDecode(rawUser));
+        _currentUser =
+            StaffUser.fromJson(jsonDecode(rawUser) as Map<String, dynamic>);
       } catch (_) {
         _currentUser = null;
       }
@@ -98,7 +102,7 @@ class ApiService {
     final uri = Uri.parse('$baseUrl/doctors').replace(
       queryParameters: query.isEmpty ? null : query,
     );
-    final res = await http.get(uri, headers: _headers()).timeout(_timeout);
+    final res = await _client.get(uri, headers: _headers()).timeout(_timeout);
     final data = _decodeResponse(res);
     if (data is List) {
       return data
@@ -111,7 +115,7 @@ class ApiService {
 
   Future<List<TimeSlot>> fetchDoctorSlots(String doctorId) async {
     final uri = Uri.parse('$baseUrl/doctors/$doctorId/slots');
-    final res = await http.get(uri, headers: _headers()).timeout(_timeout);
+    final res = await _client.get(uri, headers: _headers()).timeout(_timeout);
     final data = _decodeResponse(res);
     if (data is List) {
       return data
@@ -142,7 +146,7 @@ class ApiService {
               : phone.trim(),
       if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
     };
-    final res = await http
+    final res = await _client
         .post(uri, headers: _headers(), body: jsonEncode(body))
         .timeout(_timeout);
     return (_decodeResponse(res) as Map<String, dynamic>?) ?? {};
@@ -153,7 +157,7 @@ class ApiService {
     required String slotId,
   }) async {
     final uri = Uri.parse('$baseUrl/booking/resend-otp');
-    final res = await http
+    final res = await _client
         .post(
           uri,
           headers: _headers(),
@@ -171,7 +175,7 @@ class ApiService {
     required String patientPhone,
   }) async {
     final uri = Uri.parse('$baseUrl/booking/verify');
-    final res = await http
+    final res = await _client
         .post(
           uri,
           headers: _headers(),
@@ -194,7 +198,7 @@ class ApiService {
     String? slipNumber,
   }) async {
     final uri = Uri.parse('$baseUrl/booking/track');
-    final res = await http
+    final res = await _client
         .post(
           uri,
           headers: _headers(),
@@ -224,7 +228,7 @@ class ApiService {
       queryParameters:
           (doctorId != null && doctorId.isNotEmpty) ? {'doctor_id': doctorId} : null,
     );
-    final res = await http.get(uri, headers: _headers()).timeout(_timeout);
+    final res = await _client.get(uri, headers: _headers()).timeout(_timeout);
     return (_decodeResponse(res) as Map<String, dynamic>?) ?? {};
   }
 
@@ -236,7 +240,7 @@ class ApiService {
     required String portal,
   }) async {
     final uri = Uri.parse('$baseUrl/auth/login');
-    final res = await http
+    final res = await _client
         .post(
           uri,
           headers: _headers(),
@@ -269,7 +273,7 @@ class ApiService {
     final role = _currentUser?.role ?? 'ASSISTANT';
     final path = role == 'DOCTOR' ? '/doctor/appointments' : '/assistant/queue';
     final uri = Uri.parse('$baseUrl$path');
-    final res = await http
+    final res = await _client
         .get(uri, headers: _headers(withAuth: true))
         .timeout(_timeout);
     final data = _decodeResponse(res);
@@ -289,7 +293,7 @@ class ApiService {
     final role = _currentUser?.role ?? 'ASSISTANT';
     final prefix = role == 'DOCTOR' ? '/doctor' : '/assistant';
     final uri = Uri.parse('$baseUrl$prefix/appointments/$appointmentId/$action');
-    final res = await http
+    final res = await _client
         .post(uri, headers: _headers(withAuth: true))
         .timeout(_timeout);
     _decodeResponse(res);

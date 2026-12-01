@@ -56,15 +56,13 @@ def configure_manifest(manifest_path: Path) -> None:
 
 
 def configure_gradle(app_dir: Path, has_keystore: bool) -> None:
-    """Set Play Store package id, SDK 35 targets, and optional release keystore."""
+    """Set Play Store package id, minSdk 24, and optional release keystore."""
     kts_path = app_dir / "build.gradle.kts"
     groovy_path = app_dir / "build.gradle"
 
     if kts_path.exists():
         g = kts_path.read_text(encoding="utf-8")
         g = re.sub(r'applicationId\s*=\s*"[^"]+"', 'applicationId = "io.dikhancare.app"', g)
-        g = re.sub(r"compileSdk\s*=\s*[^\s]+", "compileSdk = 35", g)
-        g = re.sub(r"targetSdk\s*=\s*[^\s]+", "targetSdk = 35", g)
         g = re.sub(r"minSdk\s*=\s*[^\s]+", "minSdk = 24", g)
         if has_keystore:
             signing_block = """
@@ -87,8 +85,6 @@ def configure_gradle(app_dir: Path, has_keystore: bool) -> None:
     elif groovy_path.exists():
         g = groovy_path.read_text(encoding="utf-8")
         g = re.sub(r'applicationId\s+"[^"]+"', 'applicationId "io.dikhancare.app"', g)
-        g = re.sub(r"compileSdk(?:Version)?\s*=?\s*[^\s]+", "compileSdk = 35", g)
-        g = re.sub(r"targetSdk(?:Version)?\s*=?\s*[^\s]+", "targetSdk = 35", g)
         g = re.sub(r"minSdk(?:Version)?\s*=?\s*[^\s]+", "minSdk = 24", g)
         if has_keystore:
             signing_block = """

@@ -42,131 +42,20 @@ jobs:
           fi
           flutter doctor -v || true
 
-      - name: Generate Android Scaffold & Configure Play Store Metadata
-        env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: Generate Android Scaffold
         run: |
-          set -euo pipefail
           rm -rf /tmp/android_scaffold
           flutter create --org io.dikhancare --project-name dikhan_care --platforms=android --no-pub /tmp/android_scaffold
           rm -rf mobile/android
           cp -r /tmp/android_scaffold/android mobile/android
 
-          HAS_KEYSTORE="false"
-          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > mobile/android/app/release-keystore.jks
-            HAS_KEYSTORE="true"
-          fi
-          echo "signed=$HAS_KEYSTORE" >> $GITHUB_ENV
-
-          python3 - << 'EOF'
-          import os, re, subprocess
-
-          try:
-              from PIL import Image
-          except ImportError:
-              try:
-                  subprocess.check_call(["python3", "-m", "pip", "install", "--break-system-packages", "--quiet", "pillow"])
-              except subprocess.CalledProcessError:
-                  subprocess.check_call(["sudo", "apt-get", "update", "-qq"])
-                  subprocess.check_call(["sudo", "apt-get", "install", "-y", "-qq", "python3-pil"])
-              from PIL import Image
-
-          # 1. Update AndroidManifest.xml (App Label + INTERNET permission + https queries for url_launcher)
-          manifest_path = "mobile/android/app/src/main/AndroidManifest.xml"
-          with open(manifest_path, "r") as f:
-              m = f.read()
-          m = re.sub(r'android:label="[^"]+"', 'android:label="D.I. Khan Care"', m)
-          if "android.permission.INTERNET" not in m:
-              m = m.replace("<application", '<uses-permission android:name="android.permission.INTERNET"/>\n    <application', 1)
-          if 'android:scheme="https"' not in m:
-              https_query = '    <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="https" />\n        </intent>\n    '
-              if "<queries>" in m:
-                  m = m.replace("<queries>", "<queries>\n" + https_query, 1)
-              else:
-                  m = m.replace("<application", "<queries>\n" + https_query + "</queries>\n    <application", 1)
-          with open(manifest_path, "w") as f:
-              f.write(m)
-
-          # 2. Enforce applicationId = io.dikhancare.app, compileSdk = 35, targetSdk = 35, minSdk = 24
-          has_keystore = os.environ.get("KEYSTORE_B64", "") != "" and os.environ.get("KEYSTORE_PASS", "") != ""
-          kts_path = "mobile/android/app/build.gradle.kts"
-          groovy_path = "mobile/android/app/build.gradle"
-
-          if os.path.exists(kts_path):
-              with open(kts_path, "r") as f:
-                  g = f.read()
-              g = re.sub(r'applicationId\s*=\s*"[^"]+"', 'applicationId = "io.dikhancare.app"', g)
-              g = re.sub(r'compileSdk\s*=\s*[^\s]+', 'compileSdk = 35', g)
-              g = re.sub(r'targetSdk\s*=\s*[^\s]+', 'targetSdk = 35', g)
-              g = re.sub(r'minSdk\s*=\s*[^\s]+', 'minSdk = 24', g)
-              if has_keystore:
-                  signing_block = """
-          signingConfigs {
-              create("release") {
-                  storeFile = file("release-keystore.jks")
-                  storePassword = System.getenv("KEYSTORE_PASS")
-                  keyAlias = System.getenv("KEY_ALIAS")
-                  keyPassword = System.getenv("KEY_PASS")
-              }
-          }
-          """
-                  g = g.replace("buildTypes {", signing_block + "\n    buildTypes {", 1)
-                  g = re.sub(
-                      r'signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)',
-                      'signingConfig = signingConfigs.getByName("release")',
-                      g,
-                  )
-              with open(kts_path, "w") as f:
-                  f.write(g)
-          elif os.path.exists(groovy_path):
-              with open(groovy_path, "r") as f:
-                  g = f.read()
-              g = re.sub(r'applicationId\s+"[^"]+"', 'applicationId "io.dikhancare.app"', g)
-              g = re.sub(r'compileSdk(?:Version)?\s*=?\s*[^\s]+', 'compileSdk = 35', g)
-              g = re.sub(r'targetSdk(?:Version)?\s*=?\s*[^\s]+', 'targetSdk = 35', g)
-              g = re.sub(r'minSdk(?:Version)?\s*=?\s*[^\s]+', 'minSdk = 24', g)
-              if has_keystore:
-                  signing_block = """
-          signingConfigs {
-              release {
-                  storeFile file("release-keystore.jks")
-                  storePassword System.getenv("KEYSTORE_PASS")
-                  keyAlias System.getenv("KEY_ALIAS")
-                  keyPassword System.getenv("KEY_PASS")
-              }
-          }
-          """
-                  g = g.replace("buildTypes {", signing_block + "\n    buildTypes {", 1)
-                  g = re.sub(
-                      r'signingConfig\s*=?\s*signingConfigs\.debug',
-                      'signingConfig signingConfigs.release',
-                      g,
-                  )
-              with open(groovy_path, "w") as f:
-                  f.write(g)
-
-          # 3. Generate launcher icons from frontend/public/icon-512.png
-          icon_src = "frontend/public/icon-512.png"
-          if os.path.exists(icon_src):
-              img = Image.open(icon_src).convert("RGBA")
-              sizes = {
-                  "mipmap-mdpi": 48,
-                  "mipmap-hdpi": 72,
-                  "mipmap-xhdpi": 96,
-                  "mipmap-xxhdpi": 144,
-                  "mipmap-xxxhdpi": 192,
-              }
-              res_dir = "mobile/android/app/src/main/res"
-              for folder, px in sizes.items():
-                  out_dir = os.path.join(res_dir, folder)
-                  os.makedirs(out_dir, exist_ok=True)
-                  img.resize((px, px), Image.Resampling.LANCZOS).save(os.path.join(out_dir, "ic_launcher.png"))
-          print("Configured Flutter Android build (SDK 35, io.dikhancare.app, icons).")
-          EOF
+      - name: Configure Play Store Metadata, Signing & Icons
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: python3 mobile/tool/configure_android.py
 
       - name: Run Flutter Pub Get, Analyze & Tests
         run: |

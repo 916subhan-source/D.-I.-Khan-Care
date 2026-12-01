@@ -1056,9 +1056,36 @@ export default function App() {
   }, [activeTab]);
 
   // Global Theme Mode: Always Light Mode
-  const [legalModal, setLegalModal] = useState<'privacy' | 'terms' | null>(null);
+  const [legalModal, setLegalModal] = useState<'privacy' | 'terms' | null>(() => {
+    try {
+      const p = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+      if (p === '/privacy-policy' || p === '/privacy') return 'privacy';
+      if (p === '/terms' || p === '/terms-of-service') return 'terms';
+    } catch (_) {}
+    return null;
+  });
   const isDarkMode = false;
   const toggleDarkMode = () => {};
+
+  const openLegalModal = (type: 'privacy' | 'terms') => {
+    setLegalModal(type);
+    try {
+      const target = type === 'privacy' ? '/privacy-policy' : '/terms';
+      if (window.location.pathname.toLowerCase().replace(/\/+$/, '') !== target) {
+        window.history.pushState(null, '', target);
+      }
+    } catch (_) {}
+  };
+
+  const closeLegalModal = () => {
+    setLegalModal(null);
+    try {
+      const p = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+      if (p === '/privacy-policy' || p === '/privacy' || p === '/terms' || p === '/terms-of-service') {
+        window.history.pushState(null, '', '/');
+      }
+    } catch (_) {}
+  };
 
   useEffect(() => {
     document.documentElement.classList.remove('dark');
@@ -1483,9 +1510,9 @@ export default function App() {
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400 text-center">
             <span>&copy; {new Date().getFullYear()} D.I. Khan Care · Care closer to home. All rights reserved.</span>
             <div className="flex items-center gap-4 text-xs font-medium text-slate-500 dark:text-slate-400">
-              <button onClick={() => setLegalModal('privacy')} className="hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer">Privacy policy</button>
+              <button onClick={() => openLegalModal('privacy')} className="hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer">Privacy policy</button>
               <span>·</span>
-              <button onClick={() => setLegalModal('terms')} className="hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer">Terms of service</button>
+              <button onClick={() => openLegalModal('terms')} className="hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer">Terms of service</button>
               <span>·</span>
               <button onClick={() => handleSwitchRole('join-doctor')} className="hover:text-emerald-600 dark:hover:text-emerald-400 font-bold text-emerald-700 dark:text-emerald-400 transition cursor-pointer">Contact admins</button>
             </div>
@@ -1550,7 +1577,7 @@ export default function App() {
       {/* ── Legal / Privacy Policy & Terms Modal ── */}
       {legalModal && (
         <div
-          onClick={() => setLegalModal(null)}
+          onClick={closeLegalModal}
           className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
         >
           <div
@@ -1566,7 +1593,7 @@ export default function App() {
               </div>
               <button
                 type="button"
-                onClick={() => setLegalModal(null)}
+                onClick={closeLegalModal}
                 className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 aria-label="Close modal"
               >
@@ -1581,15 +1608,15 @@ export default function App() {
                 </p>
                 <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-800 space-y-1">
                   <span className="font-bold text-slate-900 dark:text-white block">1. Patient Information</span>
-                  <p>When booking an appointment, your name and WhatsApp number are collected solely to deliver your confirmed digital appointment token slip and live waiting queue updates.</p>
+                  <p>When booking an appointment, your name and mobile/WhatsApp number are collected solely to deliver your confirmed digital appointment token slip and live waiting queue updates.</p>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-800 space-y-1">
                   <span className="font-bold text-slate-900 dark:text-white block">2. Zero Data Sharing</span>
                   <p>We do not share, sell, or rent patient contact or medical data to third parties or marketing platforms.</p>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-800 space-y-1">
-                  <span className="font-bold text-slate-900 dark:text-white block">3. Medical Confidentiality</span>
-                  <p>Prescriptions, diagnostic histories, and consultation notes remain strictly between you and your attending PMDC-licensed specialist.</p>
+                  <span className="font-bold text-slate-900 dark:text-white block">3. Data Deletion &amp; Contact</span>
+                  <p>To request deletion of your appointment history or staff account data, contact D.I. Khan Care support at <span className="font-semibold">+92 370 0593073</span> or <span className="font-semibold">ncpa.cpl@yahoomail.com</span>. Requests are processed within 7 business days.</p>
                 </div>
               </div>
             ) : (
@@ -1615,7 +1642,7 @@ export default function App() {
             <div className="pt-2 flex justify-end">
               <button
                 type="button"
-                onClick={() => setLegalModal(null)}
+                onClick={closeLegalModal}
                 className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition shadow-xs cursor-pointer"
               >
                 Close

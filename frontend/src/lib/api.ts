@@ -21,7 +21,17 @@ export const getApiBase = () => {
         if (!clean.endsWith('/api/v1')) clean += '/api/v1';
         return clean;
       }
-      // When hosted on dikhancare.io, localhost, or same VPS server, use direct relative /api/v1
+      // Inside native Capacitor Android/iOS app, hostname is "localhost" on https://localhost or capacitor://localhost
+      // Must route to production API instead of relative /api/v1
+      const isNativeCapacitor =
+        typeof (window as any).Capacitor?.isNativePlatform === 'function'
+          ? (window as any).Capacitor.isNativePlatform()
+          : window.location.protocol === 'capacitor:' ||
+            (window.location.hostname === 'localhost' && window.location.protocol === 'https:' && !window.location.port);
+      if (isNativeCapacitor) {
+        return PROD_BACKEND_URL;
+      }
+      // When hosted on dikhancare.io, local dev server, or same VPS server, use direct relative /api/v1
       if (window.location.hostname.includes('dikhancare.io') || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
         return '/api/v1';
       }

@@ -1,4 +1,4 @@
-name: Build Flutter Android App (Play Store AAB & APK)
+name: Build 3 Play Store Flutter Apps (Patient, Doctor, Assistant)
 
 on:
   push:
@@ -13,8 +13,24 @@ permissions:
 
 jobs:
   build-flutter-android:
-    name: Build Flutter Play Store AAB & APK
+    name: Build ${{ matrix.app_name }} (${{ matrix.package_id }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - role: patient
+            app_name: Patient
+            package_id: io.dikhancare.app
+            artifact_prefix: DIK-Care-Patient
+          - role: doctor
+            app_name: Doctor
+            package_id: io.dikhancare.doctor
+            artifact_prefix: DIK-Care-Doctor
+          - role: assistant
+            app_name: Assistant
+            package_id: io.dikhancare.assistant
+            artifact_prefix: DIK-Care-Assistant
 
     steps:
       - name: Checkout Repository
@@ -49,13 +65,13 @@ jobs:
           rm -rf mobile/android
           cp -r /tmp/android_scaffold/android mobile/android
 
-      - name: Configure Play Store Metadata, Signing & Icons
+      - name: Configure Play Store Metadata, Signing & Icons (${{ matrix.app_name }})
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: python3 mobile/tool/configure_android.py
+        run: python3 mobile/tool/configure_android.py --role "${{ matrix.role }}"
 
       - name: Run Flutter Pub Get
         working-directory: mobile
@@ -86,7 +102,7 @@ jobs:
             exit 1
           fi
 
-      - name: Build Play Store AAB & Release APK
+      - name: Build Play Store AAB & Release APK (${{ matrix.app_name }})
         env:
           BUILD_NUMBER: ${{ github.run_number }}
           KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -94,14 +110,14 @@ jobs:
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           cd mobile
-          if ! flutter build appbundle --release --build-name="1.0.${BUILD_NUMBER}" --build-number="${BUILD_NUMBER}" > /tmp/aab.log 2>&1; then
+          if ! flutter build appbundle --release --dart-define=APP_ROLE=${{ matrix.role }} --build-name="1.0.${BUILD_NUMBER}" --build-number="${BUILD_NUMBER}" > /tmp/aab.log 2>&1; then
             cat /tmp/aab.log
             grep -E "FAILURE:|What went wrong:|A problem occurred|Execution failed|error:|Exception" -A 3 /tmp/aab.log | grep -v "^--$" | head -n 10 | while IFS= read -r line; do
               [ -n "$line" ] && echo "::error::$line"
             done
             exit 1
           fi
-          if ! flutter build apk --release --build-name="1.0.${BUILD_NUMBER}" --build-number="${BUILD_NUMBER}" > /tmp/apk.log 2>&1; then
+          if ! flutter build apk --release --dart-define=APP_ROLE=${{ matrix.role }} --build-name="1.0.${BUILD_NUMBER}" --build-number="${BUILD_NUMBER}" > /tmp/apk.log 2>&1; then
             cat /tmp/apk.log
             grep -E "FAILURE:|What went wrong:|A problem occurred|Execution failed|error:|Exception" -A 3 /tmp/apk.log | grep -v "^--$" | head -n 10 | while IFS= read -r line; do
               [ -n "$line" ] && echo "::error::$line"
@@ -112,38 +128,49 @@ jobs:
       - name: Prepare Artifacts
         run: |
           if [ "${{ env.signed }}" = "true" ]; then
-            cp mobile/build/app/outputs/bundle/release/app-release.aab DIK-Care-PlayStore-signed.aab
+            cp mobile/build/app/outputs/bundle/release/app-release.aab "${{ matrix.artifact_prefix }}-PlayStore-signed.aab"
           else
-            cp mobile/build/app/outputs/bundle/release/app-release.aab DIK-Care-PlayStore-unsigned.aab
+            cp mobile/build/app/outputs/bundle/release/app-release.aab "${{ matrix.artifact_prefix }}-PlayStore-unsigned.aab"
           fi
-          cp mobile/build/app/outputs/flutter-apk/app-release.apk DIK-Care-v1.0.apk
+          cp mobile/build/app/outputs/flutter-apk/app-release.apk "${{ matrix.artifact_prefix }}-v1.0.apk"
 
       - name: Upload Play Store AAB Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DIK-Care-PlayStore-AAB
-          path: DIK-Care-PlayStore-*.aab
+          name: ${{ matrix.artifact_prefix }}-PlayStore-AAB
+          path: ${{ matrix.artifact_prefix }}-PlayStore-*.aab
 
       - name: Upload APK Build Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DIK-Care-v1.0.apk
-          path: DIK-Care-v1.0.apk
+          name: ${{ matrix.artifact_prefix }}-APK
+          path: ${{ matrix.artifact_prefix }}-v1.0.apk
 
-      - name: Release APK on GitHub
+  publish-release:
+    name: Publish 3 Android APKs to GitHub Release
+    needs: build-flutter-android
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download All 3 APKs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: DIK-Care-*-APK
+          path: release-apks
+          merge-multiple: true
+
+      - name: Release 3 APKs on GitHub
         uses: softprops/action-gh-release@v2
-        if: github.ref == 'refs/heads/main'
         with:
           tag_name: android-app-v1.0
-          name: "D.I. Khan Care Mobile App v1.0 (Flutter Android)"
+          name: "D.I. Khan Care Mobile Apps v1.0 (Patient, Doctor & Assistant)"
           body: |
-            ### 📱 D.I. Khan Care Android Mobile App (Built with Flutter / Dart)
-            Download and install the official D.I. Khan Care native Android application.
+            ### 📱 D.I. Khan Care Native Flutter Android Apps (3 Separate Play Store Builds)
+            All 3 apps run on Dart/Flutter and connect to the shared backend (`https://dikhancare.io/api/v1`).
 
-            - **Technology:** Flutter & Dart (Native Mobile Codebase)
-            - **Package:** `io.dikhancare.app`
-            - **Version:** `1.0.${{ github.run_number }}`
-            - **Backend:** Shared API (`https://dikhancare.io/api/v1`)
-          files: DIK-Care-v1.0.apk
+            - **Patient App (`io.dikhancare.app`):** `DIK-Care-Patient-v1.0.apk` (Browse Doctors, Book Free OTP Token, Track Slip & Live Queue)
+            - **Doctor App (`io.dikhancare.doctor`):** `DIK-Care-Doctor-v1.0.apk` (Doctor Sign-In, Live Patient Queue & Clinic Analytics)
+            - **Assistant App (`io.dikhancare.assistant`):** `DIK-Care-Assistant-v1.0.apk` (Reception Queue Approval, Fee Collection & Walk-In Desk)
+          files: release-apks/*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -217,3 +217,72 @@ class StaffUser {
     );
   }
 }
+
+class DoctorAnalytics {
+  final int totalAppointments;
+  final int confirmedCount;
+  final int pendingApprovalCount;
+  final int completedAppointments;
+  final int cancelledCount;
+  final int availableSlots;
+  final int totalSlots;
+  final double cashCollectedPkr;
+  final double pendingCashPkr;
+
+  DoctorAnalytics({
+    required this.totalAppointments,
+    required this.confirmedCount,
+    required this.pendingApprovalCount,
+    required this.completedAppointments,
+    required this.cancelledCount,
+    required this.availableSlots,
+    required this.totalSlots,
+    required this.cashCollectedPkr,
+    required this.pendingCashPkr,
+  });
+
+  factory DoctorAnalytics.fromJson(Map<String, dynamic> json) {
+    int toInt(dynamic v) => (v is num) ? v.toInt() : int.tryParse('$v') ?? 0;
+    double toDouble(dynamic v) =>
+        (v is num) ? v.toDouble() : double.tryParse('$v') ?? 0;
+    return DoctorAnalytics(
+      totalAppointments: toInt(json['total_appointments']),
+      confirmedCount: toInt(json['confirmed_count']),
+      pendingApprovalCount: toInt(json['pending_approval_count']),
+      completedAppointments: toInt(json['completed_appointments']),
+      cancelledCount: toInt(json['cancelled_count']),
+      availableSlots: toInt(json['available_slots']),
+      totalSlots: toInt(json['total_slots']),
+      cashCollectedPkr: toDouble(json['cash_collected_pkr']),
+      pendingCashPkr: toDouble(json['pending_cash_pkr']),
+    );
+  }
+}
+
+class LinkedDoctor {
+  final String doctorId;
+  final String doctorName;
+  final String specialty;
+  final String clinicAddress;
+  final double feeClinic;
+
+  LinkedDoctor({
+    required this.doctorId,
+    required this.doctorName,
+    required this.specialty,
+    required this.clinicAddress,
+    required this.feeClinic,
+  });
+
+  factory LinkedDoctor.fromJson(Map<String, dynamic> json) {
+    return LinkedDoctor(
+      doctorId: (json['doctor_id'] ?? '').toString(),
+      doctorName: (json['doctor_name'] ?? 'Doctor').toString(),
+      specialty: (json['specialty'] ?? 'Specialist').toString(),
+      clinicAddress: (json['clinic_address'] ?? '').toString(),
+      feeClinic: (json['fee_clinic'] is num)
+          ? (json['fee_clinic'] as num).toDouble()
+          : double.tryParse('${json['fee_clinic'] ?? 1000}') ?? 1000,
+    );
+  }
+}

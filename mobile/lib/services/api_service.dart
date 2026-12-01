@@ -298,4 +298,57 @@ class ApiService {
         .timeout(_timeout);
     _decodeResponse(res);
   }
+
+  Future<DoctorAnalytics> fetchDoctorAnalytics() async {
+    final uri = Uri.parse('$baseUrl/doctor/analytics');
+    final res = await _client
+        .get(uri, headers: _headers(withAuth: true))
+        .timeout(_timeout);
+    final data = _decodeResponse(res);
+    if (data is Map<String, dynamic>) {
+      return DoctorAnalytics.fromJson(data);
+    }
+    throw ApiException('Invalid analytics payload.');
+  }
+
+  Future<List<LinkedDoctor>> fetchLinkedDoctors() async {
+    final uri = Uri.parse('$baseUrl/assistant/my-doctors');
+    final res = await _client
+        .get(uri, headers: _headers(withAuth: true))
+        .timeout(_timeout);
+    final data = _decodeResponse(res);
+    if (data is List) {
+      return data
+          .whereType<Map<String, dynamic>>()
+          .map(LinkedDoctor.fromJson)
+          .toList();
+    }
+    return [];
+  }
+
+  Future<Map<String, dynamic>> posBookAppointment({
+    required String doctorId,
+    required String slotId,
+    required String patientName,
+    required String patientPhone,
+    String paymentStatus = 'PENDING_CASH',
+    String? notes,
+  }) async {
+    final uri = Uri.parse('$baseUrl/assistant/pos/book');
+    final res = await _client
+        .post(
+          uri,
+          headers: _headers(withAuth: true),
+          body: jsonEncode({
+            'doctor_id': doctorId,
+            'slot_id': slotId,
+            'patient_name': patientName.trim(),
+            'patient_phone': patientPhone.trim(),
+            'payment_status': paymentStatus,
+            if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+          }),
+        )
+        .timeout(_timeout);
+    return (_decodeResponse(res) as Map<String, dynamic>?) ?? {};
+  }
 }

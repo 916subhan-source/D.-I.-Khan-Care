@@ -2,12 +2,28 @@
 
 from __future__ import annotations
 
+import argparse
 import base64
 import os
 import re
 import subprocess
 import sys
 from pathlib import Path
+
+ROLE_CONFIG = {
+    "patient": {
+        "package_id": "io.dikhancare.app",
+        "app_label": "D.I. Khan Care",
+    },
+    "doctor": {
+        "package_id": "io.dikhancare.doctor",
+        "app_label": "D.I. Khan Care Doctor",
+    },
+    "assistant": {
+        "package_id": "io.dikhancare.assistant",
+        "app_label": "D.I. Khan Care Assistant",
+    },
+}
 
 
 def ensure_pillow():
@@ -23,14 +39,15 @@ def ensure_pillow():
         pip_bin = venv_dir / "bin" / "pip"
         py_bin = venv_dir / "bin" / "python"
         subprocess.check_call([str(pip_bin), "install", "--quiet", "pillow"])
-        # Re-exec this script inside the venv so PIL is importable.
         os.execv(str(py_bin), [str(py_bin), __file__, *sys.argv[1:]])
 
 
-def configure_manifest(manifest_path: Path) -> None:
+def configure_manifest(manifest_path: Path, app_label: str) -> None:
     """Update app label, INTERNET permission, and HTTPS URL-launcher queries."""
     content = manifest_path.read_text(encoding="utf-8")
-    content = re.sub(r'android:label="[^"]+"', 'android:label="D.I. Khan Care"', content)
+    content = re.sub(
+        r'android:label="[^"]+"', f'android:label="{app_label}"', content
+    )
     if "android.permission.INTERNET" not in content:
         content = content.replace(
             "<application",
@@ -55,14 +72,16 @@ def configure_manifest(manifest_path: Path) -> None:
     manifest_path.write_text(content, encoding="utf-8")
 
 
-def configure_gradle(app_dir: Path, has_keystore: bool) -> None:
+def configure_gradle(app_dir: Path, package_id: str, has_keystore: bool) -> None:
     """Set Play Store package id, minSdk 24, and optional release keystore."""
     kts_path = app_dir / "build.gradle.kts"
     groovy_path = app_dir / "build.gradle"
 
     if kts_path.exists():
         g = kts_path.read_text(encoding="utf-8")
-        g = re.sub(r'applicationId\s*=\s*"[^"]+"', 'applicationId = "io.dikhancare.app"', g)
+        g = re.sub(
+            r'applicationId\s*=\s*"[^"]+"', f'applicationId = "{package_id}"', g
+        )
         g = re.sub(r"minSdk\s*=\s*[^\s]+", "minSdk = 24", g)
         if has_keystore:
             signing_block = """
@@ -84,7 +103,7 @@ def configure_gradle(app_dir: Path, has_keystore: bool) -> None:
         kts_path.write_text(g, encoding="utf-8")
     elif groovy_path.exists():
         g = groovy_path.read_text(encoding="utf-8")
-        g = re.sub(r'applicationId\s+"[^"]+"', 'applicationId "io.dikhancare.app"', g)
+        g = re.sub(r'applicationId\s+"[^"]+"', f'applicationId "{package_id}"', g)
         g = re.sub(r"minSdk(?:Version)?\s*=?\s*[^\s]+", "minSdk = 24", g)
         if has_keystore:
             signing_block = """
@@ -105,7 +124,9 @@ def configure_gradle(app_dir: Path, has_keystore: bool) -> None:
             )
         groovy_path.write_text(g, encoding="utf-8")
     else:
-        raise FileNotFoundError(f"Neither build.gradle.kts nor build.gradle found in {app_dir}")
+        raise FileNotFoundError(
+            f"Neither build.gradle.kts nor build.gradle found in {app_dir}"
+        )
 
 
 def generate_icons(icon_src: Path, res_dir: Path, image_cls) -> None:
@@ -114,6 +135,7 @@ def generate_icons(icon_src: Path, res_dir: Path, image_cls) -> None:
         print(f"Icon source not found at {icon_src}; keeping default launcher icons.")
         return
     img = image_cls.open(icon_src).convert("RGBA")
+    lanczos = getattr(getattr(image_cls, "Resampling", image_cls), "LANCZOS")
     sizes = {
         "mipmap-mdpi": 48,
         "mipmap-hdpi": 72,
@@ -124,10 +146,19 @@ def generate_icons(icon_src: Path, res_dir: Path, image_cls) -> None:
     for folder, px in sizes.items():
         out_dir = res_dir / folder
         out_dir.mkdir(parents=True, exist_ok=True)
-        img.resize((px, px), image_cls.Resampling.LANCZOS).save(out_dir / "ic_launcher.png")
+        img.resize((px, px), lanczos).save(out_dir / "ic_launcher.png")
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--role",
+        choices=sorted(ROLE_CONFIG.keys()),
+        default="patient",
+    )
+    args = parser.parse_args()
+    cfg = ROLE_CONFIG[args.role]
+
     image_cls = ensure_pillow()
 
     repo_root = Path.cwd()
@@ -145,8 +176,8 @@ def main() -> None:
     if has_keystore:
         (app_dir / "release-keystore.jks").write_bytes(base64.b64decode(keystore_b64))
 
-    configure_manifest(manifest_path)
-    configure_gradle(app_dir, has_keystore=has_keystore)
+    configure_manifest(manifest_path, app_label=cfg["app_label"])
+    configure_gradle(app_dir, package_id=cfg["package_id"], has_keystore=has_keystore)
     generate_icons(icon_src, res_dir, image_cls)
 
     github_env = os.environ.get("GITHUB_ENV")
@@ -154,7 +185,9 @@ def main() -> None:
         with open(github_env, "a", encoding="utf-8") as f:
             f.write(f"signed={'true' if has_keystore else 'false'}\n")
 
-    print(f"Configured Flutter Android build (SDK 35, io.dikhancare.app, signed={has_keystore}).")
+    print(
+        f"Configured {args.role} Android build ({cfg['package_id']}, label='{cfg['app_label']}', signed={has_keystore})."
+    )
 
 
 if __name__ == "__main__":

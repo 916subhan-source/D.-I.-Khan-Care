@@ -63,11 +63,28 @@ jobs:
 
       - name: Run Flutter Analyze
         working-directory: mobile
-        run: flutter analyze
+        run: |
+          if ! flutter analyze > /tmp/analyze.log 2>&1; then
+            cat /tmp/analyze.log
+            grep -E "error|warning|info" /tmp/analyze.log | head -n 10 | while IFS= read -r line; do
+              [ -n "$line" ] && echo "::error::$line"
+            done
+            head -n 5 /tmp/analyze.log | while IFS= read -r line; do
+              [ -n "$line" ] && echo "::error::$line"
+            done
+            exit 1
+          fi
 
       - name: Run Flutter Tests
         working-directory: mobile
-        run: flutter test
+        run: |
+          if ! flutter test > /tmp/test.log 2>&1; then
+            cat /tmp/test.log
+            tail -n 10 /tmp/test.log | while IFS= read -r line; do
+              [ -n "$line" ] && echo "::error::$line"
+            done
+            exit 1
+          fi
 
       - name: Build Play Store AAB & Release APK
         env:
@@ -77,8 +94,20 @@ jobs:
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           cd mobile
-          flutter build appbundle --release --build-name="1.0.${BUILD_NUMBER}" --build-number="${BUILD_NUMBER}"
-          flutter build apk --release --build-name="1.0.${BUILD_NUMBER}" --build-number="${BUILD_NUMBER}"
+          if ! flutter build appbundle --release --build-name="1.0.${BUILD_NUMBER}" --build-number="${BUILD_NUMBER}" > /tmp/aab.log 2>&1; then
+            cat /tmp/aab.log
+            tail -n 10 /tmp/aab.log | while IFS= read -r line; do
+              [ -n "$line" ] && echo "::error::$line"
+            done
+            exit 1
+          fi
+          if ! flutter build apk --release --build-name="1.0.${BUILD_NUMBER}" --build-number="${BUILD_NUMBER}" > /tmp/apk.log 2>&1; then
+            cat /tmp/apk.log
+            tail -n 10 /tmp/apk.log | while IFS= read -r line; do
+              [ -n "$line" ] && echo "::error::$line"
+            done
+            exit 1
+          fi
 
       - name: Prepare Artifacts
         run: |

@@ -49,6 +49,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
           rm -rf /tmp/android_scaffold
           flutter create --org io.dikhancare --project-name dikhan_care --platforms=android --no-pub /tmp/android_scaffold
           rm -rf mobile/android
@@ -63,16 +64,30 @@ jobs:
 
           python3 - << 'EOF'
           import os, re, subprocess
-          subprocess.check_call(["python3", "-m", "pip", "install", "--quiet", "pillow"])
-          from PIL import Image
 
-          # 1. Update AndroidManifest.xml (App Label + INTERNET permission)
+          try:
+              from PIL import Image
+          except ImportError:
+              try:
+                  subprocess.check_call(["python3", "-m", "pip", "install", "--break-system-packages", "--quiet", "pillow"])
+              except subprocess.CalledProcessError:
+                  subprocess.check_call(["sudo", "apt-get", "update", "-qq"])
+                  subprocess.check_call(["sudo", "apt-get", "install", "-y", "-qq", "python3-pil"])
+              from PIL import Image
+
+          # 1. Update AndroidManifest.xml (App Label + INTERNET permission + https queries for url_launcher)
           manifest_path = "mobile/android/app/src/main/AndroidManifest.xml"
           with open(manifest_path, "r") as f:
               m = f.read()
           m = re.sub(r'android:label="[^"]+"', 'android:label="D.I. Khan Care"', m)
           if "android.permission.INTERNET" not in m:
               m = m.replace("<application", '<uses-permission android:name="android.permission.INTERNET"/>\n    <application', 1)
+          if 'android:scheme="https"' not in m:
+              https_query = '    <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="https" />\n        </intent>\n    '
+              if "<queries>" in m:
+                  m = m.replace("<queries>", "<queries>\n" + https_query, 1)
+              else:
+                  m = m.replace("<application", "<queries>\n" + https_query + "</queries>\n    <application", 1)
           with open(manifest_path, "w") as f:
               f.write(m)
 

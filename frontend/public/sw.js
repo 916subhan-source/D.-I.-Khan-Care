@@ -1,5 +1,5 @@
 // Service Worker for D.I. Khan Care PWA & Android TWA
-const CACHE_NAME = 'dikhan-care-v1';
+const CACHE_NAME = 'dikhan-care-v3';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
@@ -7,7 +7,7 @@ const PRECACHE_ASSETS = [
   '/favicon-48x48.png',
   '/icon-192.png',
   '/icon-512.png',
-  '/logo.png'
+  '/logo.png?v=3'
 ];
 
 self.addEventListener('install', (event) => {

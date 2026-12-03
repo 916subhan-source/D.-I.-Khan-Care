@@ -60,7 +60,7 @@ export const DownloadAppModal: React.FC<DownloadAppModalProps> = ({
           <div className="flex items-start justify-between relative z-10">
             <div className="flex items-center gap-3.5">
               <img 
-                src="/logo.png" 
+                src="/logo.png?v=3" 
                 alt="D.I. Khan Care Logo" 
                 className="w-13 h-13 rounded-2xl object-cover ring-2 ring-white/30 shadow-md bg-white p-1" 
               />

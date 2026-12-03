@@ -358,14 +358,23 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600;700;800&family=Noto+Sans+Arabic:wght@600;700&family=Noto+Nastaliq+Urdu:wght@700&display=swap" />
   </noscript>
 
-  <!-- Backend API Preconnect for instantaneous data fetching & handshake -->
+  <!-- Backend API Preconnect & Priority Logo Preload -->
   <link rel="preconnect" href="https://dikhancare.io" crossorigin />
   <link rel="dns-prefetch" href="https://dikhancare.io" />
+  <link rel="preload" as="image" href="/logo.png?v=3" fetchpriority="high" />
 
-  <!-- D.I. Khan Care Startup Intro & Fly-to-Navbar Animation Styles -->
+  <!-- D.I. Khan Care Silky Startup Intro & WAAPI Fly-to-Navbar Animation -->
   <style id="dikhan-splash-style">
+    html.dikhan-splash-active #dikhan-navbar-logo {
+      opacity: 0 !important;
+      transition: none !important;
+    }
+    #dikhan-navbar-logo {
+      transition: opacity 0.16s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
+    }
     #dikhan-app-splash {
-      --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-expo-out: cubic-bezier(0.19, 1, 0.22, 1);
+      --ease-out-smooth: cubic-bezier(0.22, 1, 0.36, 1);
       position: fixed;
       inset: 0;
       z-index: 99999;
@@ -373,7 +382,6 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 46%, #ffffff 0%, #f1f5f9 72%, #e2e8f0 100%);
       color: #0f172a;
       font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       overflow: hidden;
@@ -382,8 +390,9 @@
     #dikhan-splash-backdrop {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 50% 46%, #ffffff 0%, #f1f5f9 72%, #e2e8f0 100%);
-      transition: opacity 0.48s var(--ease-out-strong);
+      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f4f8f7 68%, #e8f1ef 100%);
+      transition: opacity 0.68s var(--ease-out-smooth);
+      will-change: opacity;
     }
     #dikhan-app-splash.splash-flying #dikhan-splash-backdrop {
       opacity: 0;
@@ -391,21 +400,21 @@
     }
     .splash-glow {
       position: absolute;
-      width: 300px;
-      height: 300px;
+      width: 340px;
+      height: 340px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, rgba(13, 148, 136, 0) 70%);
-      filter: blur(26px);
-      animation: splashAura 2.2s infinite ease-in-out;
-      transition: opacity 0.3s var(--ease-out-strong);
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.14) 0%, rgba(13, 148, 136, 0) 70%);
+      filter: blur(32px);
+      animation: splashAura 2.6s infinite ease-in-out;
+      transition: opacity 0.36s var(--ease-out-smooth);
       pointer-events: none;
     }
     #dikhan-app-splash.splash-flying .splash-glow {
       opacity: 0;
     }
     @keyframes splashAura {
-      0%, 100% { transform: scale(0.94); opacity: 0.65; }
-      50% { transform: scale(1.12); opacity: 1; }
+      0%, 100% { transform: scale(0.95); opacity: 0.65; }
+      50% { transform: scale(1.1); opacity: 1; }
     }
     .splash-center-stage {
       position: relative;
@@ -418,25 +427,22 @@
     }
     .splash-emblem-wrap {
       position: relative;
-      width: 152px;
-      height: 152px;
-      margin-bottom: 14px;
+      width: 172px;
+      height: 172px;
+      margin-bottom: 16px;
       border-radius: 50%;
       background: #ffffff;
-      box-shadow: 0 18px 44px -12px rgba(15, 118, 110, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 20px 50px -14px rgba(15, 118, 110, 0.2), 0 0 0 1px rgba(15, 23, 42, 0.04);
       transform-origin: center center;
       will-change: transform, opacity;
-      animation: splashEmblemIn 0.42s var(--ease-out-strong) both;
+      opacity: 0;
+      transform: translate3d(0, 10px, 0) scale(0.91);
     }
     @media (max-width: 640px) {
       .splash-emblem-wrap {
-        width: 124px;
-        height: 124px;
+        width: 134px;
+        height: 134px;
       }
-    }
-    @keyframes splashEmblemIn {
-      0% { opacity: 0; transform: scale(0.9); }
-      100% { opacity: 1; transform: scale(1); }
     }
     .splash-logo {
       width: 100%;
@@ -449,11 +455,12 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      transition: opacity 0.24s var(--ease-out-strong), transform 0.24s var(--ease-out-strong);
+      transition: opacity 0.28s var(--ease-out-smooth), transform 0.28s var(--ease-out-smooth);
+      will-change: opacity, transform;
     }
     #dikhan-app-splash.splash-flying .splash-copy-group {
       opacity: 0;
-      transform: translateY(-6px);
+      transform: translate3d(0, -8px, 0);
     }
     .splash-title {
       font-size: 32px;
@@ -462,7 +469,8 @@
       line-height: 1.15;
       color: #0f172a;
       margin-bottom: 8px;
-      animation: splashSlideUp 0.42s 0.08s var(--ease-out-strong) both;
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
     }
     .splash-title-accent {
       color: #059669;
@@ -473,9 +481,9 @@
       min-height: 22px;
       font-size: 14px;
       font-weight: 600;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.4px;
       color: #475569;
-      animation: splashFadeIn 0.3s 0.16s var(--ease-out-strong) both;
+      opacity: 0;
     }
     .splash-caret {
       display: inline-block;
@@ -484,19 +492,11 @@
       margin-left: 3px;
       background: #059669;
       border-radius: 1px;
-      animation: splashCaretBlink 0.7s steps(1) infinite;
+      animation: splashCaretBlink 0.72s steps(1) infinite;
     }
     @keyframes splashCaretBlink {
       0%, 50% { opacity: 1; }
       51%, 100% { opacity: 0; }
-    }
-    @keyframes splashSlideUp {
-      0% { opacity: 0; transform: translateY(10px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes splashFadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
     }
     .splash-skip-btn {
       position: fixed;
@@ -506,15 +506,14 @@
       padding: 9px 18px;
       border-radius: 9999px;
       border: 1px solid #cbd5e1;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       color: #334155;
       font-family: inherit;
       font-size: 13px;
       font-weight: 600;
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
       cursor: pointer;
-      transition: opacity 0.2s var(--ease-out-strong), transform 0.16s var(--ease-out-strong);
-      animation: splashFadeIn 0.3s 0.12s var(--ease-out-strong) both;
+      transition: opacity 0.22s var(--ease-out-smooth), transform 0.16s var(--ease-out-smooth);
     }
     @media (hover: hover) and (pointer: fine) {
       .splash-skip-btn:hover {
@@ -528,12 +527,6 @@
       pointer-events: none;
     }
     @media (prefers-reduced-motion: reduce) {
-      .splash-emblem-wrap,
-      .splash-title,
-      .splash-typewriter-row,
-      .splash-skip-btn {
-        animation: splashFadeIn 0.25s ease both !important;
-      }
       .splash-glow,
       .splash-caret {
         animation: none !important;
@@ -549,11 +542,11 @@
     <div class="splash-glow"></div>
     <div class="splash-center-stage">
       <div id="dikhan-splash-emblem" class="splash-emblem-wrap">
-        <img class="splash-logo" src="/logo.png" alt="D.I. Khan Care" />
+        <img id="dikhan-splash-img" class="splash-logo" src="/logo.png?v=3" alt="D.I. Khan Care" />
       </div>
       <div class="splash-copy-group">
-        <div class="splash-title">D.I. Khan <span class="splash-title-accent">Care</span></div>
-        <div class="splash-typewriter-row">
+        <div id="dikhan-splash-title" class="splash-title">D.I. Khan <span class="splash-title-accent">Care</span></div>
+        <div id="dikhan-splash-type-row" class="splash-typewriter-row">
           <span id="dikhan-splash-subtitle"></span><span class="splash-caret" aria-hidden="true"></span>
         </div>
       </div>
@@ -563,14 +556,15 @@
   <audio id="dikhan-pre-chime" src="/startup_chime.wav" preload="none"></audio>
   <script>
     (function() {
-      // Enforce permanent Light Mode
+      // Enforce permanent Light Mode & mark splash active so navbar logo stays hidden until arrival
       try {
         localStorage.removeItem('dikhan_theme');
         document.documentElement.classList.remove('dark');
         document.documentElement.classList.add('light');
+        document.documentElement.classList.add('dikhan-splash-active');
       } catch(e) {}
 
-      // 2. Real-time zero-latency Web Audio Synthesizer (starts at 0ms, no network delay)
+      // 2. Real-time zero-latency Web Audio Synthesizer
       window.__dikhan_chime_played = false;
       var hasSynthesized = false;
 
@@ -593,7 +587,6 @@
             master.gain.setValueAtTime(volume || 0.45, now);
             master.connect(ctx.destination);
 
-            // Sub-bass heartbeat warmth (80Hz -> 48Hz)
             var sub = ctx.createOscillator();
             var subG = ctx.createGain();
             sub.type = 'sine';
@@ -607,7 +600,6 @@
             sub.start(now);
             sub.stop(now + 0.4);
 
-            // Harmonic medical chimes: G4, C5, E5, C6 shimmer, G5 resolution
             var notes = [
               { d: 0.04, f: 392.00, dur: 1.15, v: 0.32 },
               { d: 0.16, f: 523.25, dur: 1.15, v: 0.36 },
@@ -655,9 +647,12 @@
       window.addEventListener('touchstart', onFirstGesture, { once: true, passive: true });
       window.addEventListener('click', onFirstGesture, { once: true, passive: true });
 
-      // 3. Typewriter subtitle + Fly-to-Navbar exit choreography
+      // 3. Cinema-smooth 60/120fps Intro + WAAPI Fly-to-Navbar Choreography
       var splash = document.getElementById('dikhan-app-splash');
       var emblem = document.getElementById('dikhan-splash-emblem');
+      var splashImg = document.getElementById('dikhan-splash-img');
+      var titleEl = document.getElementById('dikhan-splash-title');
+      var typeRowEl = document.getElementById('dikhan-splash-type-row');
       var subtitleEl = document.getElementById('dikhan-splash-subtitle');
       var skipBtn = document.getElementById('dikhan-splash-skip');
       var subtitleText = 'Find \u00b7 Book \u00b7 Consult';
@@ -665,23 +660,83 @@
       var appMounted = false;
       var dismissed = false;
       var minHoldReached = false;
+      var introStarted = false;
 
-      if (subtitleEl) {
+      function startIntroSequence() {
+        if (introStarted || dismissed || !emblem) return;
+        introStarted = true;
+
         if (reducedMotion) {
-          subtitleEl.textContent = subtitleText;
-        } else {
-          var charIdx = 0;
-          var typeInterval = setInterval(function() {
-            charIdx += 1;
-            subtitleEl.textContent = subtitleText.slice(0, charIdx);
-            if (charIdx >= subtitleText.length) {
-              clearInterval(typeInterval);
+          emblem.style.opacity = '1';
+          emblem.style.transform = 'none';
+          if (titleEl) { titleEl.style.opacity = '1'; titleEl.style.transform = 'none'; }
+          if (typeRowEl) typeRowEl.style.opacity = '1';
+          if (subtitleEl) subtitleEl.textContent = subtitleText;
+          return;
+        }
+
+        // Smooth GPU entrance using WAAPI
+        if (emblem.animate) {
+          emblem.animate([
+            { opacity: 0, transform: 'translate3d(0, 14px, 0) scale(0.90)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
+          ], { duration: 540, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+        }
+        emblem.style.opacity = '1';
+        emblem.style.transform = 'translate3d(0, 0, 0) scale(1)';
+
+        if (titleEl && titleEl.animate) {
+          titleEl.animate([
+            { opacity: 0, transform: 'translate3d(0, 10px, 0)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+          ], { duration: 480, delay: 90, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+        }
+        if (typeRowEl && typeRowEl.animate) {
+          typeRowEl.animate([
+            { opacity: 0 },
+            { opacity: 1 }
+          ], { duration: 360, delay: 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+        }
+
+        // Frame-locked rAF typewriter so animation never jitters during React hydration
+        if (subtitleEl) {
+          var startTs = null;
+          var charDelay = 34;
+          var typeDelay = 200;
+          function tickTypewriter(ts) {
+            if (dismissed) return;
+            if (!startTs) startTs = ts;
+            var elapsed = ts - startTs - typeDelay;
+            if (elapsed > 0) {
+              var count = Math.min(subtitleText.length, Math.floor(elapsed / charDelay) + 1);
+              if (subtitleEl.textContent.length !== count) {
+                subtitleEl.textContent = subtitleText.slice(0, count);
+              }
+              if (count >= subtitleText.length) return;
             }
-          }, 42);
+            requestAnimationFrame(tickTypewriter);
+          }
+          requestAnimationFrame(tickTypewriter);
         }
       }
 
-      function removeSplash() {
+      // Wait briefly for new logo decode (max 120ms) so Frame 1 renders fully crisp
+      if (splashImg && typeof splashImg.decode === 'function') {
+        var decodeDone = false;
+        splashImg.decode().then(function() {
+          if (!decodeDone) { decodeDone = true; requestAnimationFrame(startIntroSequence); }
+        }).catch(function() {
+          if (!decodeDone) { decodeDone = true; requestAnimationFrame(startIntroSequence); }
+        });
+        setTimeout(function() {
+          if (!decodeDone) { decodeDone = true; requestAnimationFrame(startIntroSequence); }
+        }, 120);
+      } else {
+        requestAnimationFrame(startIntroSequence);
+      }
+
+      function cleanupSplash() {
+        try { document.documentElement.classList.remove('dikhan-splash-active'); } catch(e) {}
         if (splash && splash.parentNode) {
           splash.parentNode.removeChild(splash);
         }
@@ -691,37 +746,60 @@
         if (dismissed || !splash) return;
         dismissed = true;
         splash.style.pointerEvents = 'none';
-        splash.classList.add('splash-flying');
 
-        var targetLogo = document.getElementById('dikhan-navbar-logo');
-        if (!immediate && !reducedMotion && emblem && targetLogo) {
-          var srcRect = emblem.getBoundingClientRect();
-          var dstRect = targetLogo.getBoundingClientRect();
-          if (srcRect.width > 0 && dstRect.width > 0) {
-            var dx = (dstRect.left + dstRect.width / 2) - (srcRect.left + srcRect.width / 2);
-            var dy = (dstRect.top + dstRect.height / 2) - (srcRect.top + srcRect.height / 2);
-            var scale = dstRect.width / srcRect.width;
+        requestAnimationFrame(function() {
+          splash.classList.add('splash-flying');
 
-            // Cancel entrance keyframe cleanly so transform flies straight from current center to navbar logo
-            emblem.style.animation = 'none';
-            emblem.style.transform = 'translate3d(0, 0, 0) scale(1)';
-            emblem.style.opacity = '1';
-            void emblem.offsetWidth;
-            emblem.style.transition = 'transform 0.52s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.18s cubic-bezier(0.23, 1, 0.32, 1) 0.44s, box-shadow 0.4s ease';
-            emblem.style.transform = 'translate3d(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px, 0) scale(' + scale.toFixed(4) + ')';
-            emblem.style.boxShadow = '0 2px 6px rgba(15, 23, 42, 0.08)';
-            emblem.style.opacity = '0';
+          var targetLogo = document.getElementById('dikhan-navbar-logo');
+          if (!immediate && !reducedMotion && emblem && emblem.animate && targetLogo) {
+            var srcRect = emblem.getBoundingClientRect();
+            var dstRect = targetLogo.getBoundingClientRect();
+            if (srcRect.width > 0 && dstRect.width > 0) {
+              var dx = (dstRect.left + dstRect.width / 2) - (srcRect.left + srcRect.width / 2);
+              var dy = (dstRect.top + dstRect.height / 2) - (srcRect.top + srcRect.height / 2);
+              var scale = dstRect.width / srcRect.width;
 
-            setTimeout(removeSplash, 640);
-            return;
+              var flight = emblem.animate([
+                {
+                  transform: 'translate3d(0px, 0px, 0) scale(1)',
+                  boxShadow: '0 20px 50px -14px rgba(15, 118, 110, 0.2), 0 0 0 1px rgba(15, 23, 42, 0.04)'
+                },
+                {
+                  transform: 'translate3d(' + dx.toFixed(2) + 'px, ' + dy.toFixed(2) + 'px, 0) scale(' + scale.toFixed(4) + ')',
+                  boxShadow: '0 2px 6px rgba(15, 23, 42, 0.08)'
+                }
+              ], {
+                duration: 760,
+                easing: 'cubic-bezier(0.19, 1, 0.22, 1)',
+                fill: 'forwards'
+              });
+
+              flight.onfinish = function() {
+                try { document.documentElement.classList.remove('dikhan-splash-active'); } catch(e) {}
+                var handoff = emblem.animate([
+                  { opacity: 1 },
+                  { opacity: 0 }
+                ], { duration: 160, easing: 'ease-out', fill: 'forwards' });
+                handoff.onfinish = cleanupSplash;
+                setTimeout(cleanupSplash, 200);
+              };
+              setTimeout(cleanupSplash, 1100);
+              return;
+            }
           }
-        }
 
-        if (emblem) {
-          emblem.style.transition = 'opacity 0.25s cubic-bezier(0.23, 1, 0.32, 1)';
-          emblem.style.opacity = '0';
-        }
-        setTimeout(removeSplash, 320);
+          try { document.documentElement.classList.remove('dikhan-splash-active'); } catch(e) {}
+          if (emblem && emblem.animate) {
+            var fadeOut = emblem.animate([
+              { opacity: 1 },
+              { opacity: 0 }
+            ], { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+            fadeOut.onfinish = cleanupSplash;
+            setTimeout(cleanupSplash, 300);
+          } else {
+            setTimeout(cleanupSplash, 260);
+          }
+        });
       };
 
       if (skipBtn) {
@@ -739,18 +817,18 @@
         }
       };
 
-      // Give the logo + typewriter intro ~1.15s to play, then fly straight into the navbar logo
+      // Hold ~1.55s for silky entrance + typewriter completion + settle beat, then glide smoothly to navbar
       setTimeout(function() {
         minHoldReached = true;
         if (appMounted) {
           window.__dismissDikhanSplash(false);
         }
-      }, reducedMotion ? 350 : 1150);
+      }, reducedMotion ? 320 : 1550);
 
-      // Hard safety fallback so intro never blocks page interaction
+      // Hard safety fallback
       setTimeout(function() {
         window.__dismissDikhanSplash(false);
-      }, 2200);
+      }, 2800);
     })();
   </script>
 

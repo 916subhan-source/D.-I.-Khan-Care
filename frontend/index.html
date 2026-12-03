@@ -375,7 +375,7 @@
     }
 
     #dikhan-navbar-logo {
-      transition: opacity 0.16s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
+      transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
     }
 
     #dikhan-app-splash {
@@ -398,7 +398,7 @@
       position: absolute;
       inset: 0;
       background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f4f8f7 68%, #e8f1ef 100%);
-      transition: opacity 0.68s var(--ease-out-smooth);
+      transition: opacity 0.92s var(--ease-out-smooth);
       will-change: opacity;
     }
 
@@ -468,19 +468,34 @@
       }
     }
 
-    .splash-logo {
+    .splash-logo-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .splash-logo,
+    .splash-svg-layer {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       border-radius: 50%;
       object-fit: cover;
       display: block;
     }
+    .splash-logo-full {
+      opacity: 0;
+      will-change: opacity;
+    }
 
     .splash-copy-group {
       display: flex;
       flex-direction: column;
       align-items: center;
-      transition: opacity 0.28s var(--ease-out-smooth), transform 0.28s var(--ease-out-smooth);
+      transition: opacity 0.42s var(--ease-out-smooth), transform 0.42s var(--ease-out-smooth);
       will-change: opacity, transform;
     }
 
@@ -586,7 +601,73 @@
     <div class="splash-glow"></div>
     <div class="splash-center-stage">
       <div id="dikhan-splash-emblem" class="splash-emblem-wrap">
-        <img id="dikhan-splash-img" class="splash-logo" src="/logo.png?v=3" alt="D.I. Khan Care" />
+        <div class="splash-logo-stage">
+          <svg class="splash-svg-layer" viewBox="0 0 512 512" aria-hidden="true">
+            <defs>
+              <!-- Base DIK letters (excludes the curved care swoosh & ground glow) -->
+              <mask id="dik-base-mask">
+                <rect width="512" height="512" fill="#ffffff" />
+                <polygon
+                  points="102,284 44,326 20,358 44,424 432,424 362,348 344,294 442,224 494,168 494,106 410,96 312,146 364,138 432,128 448,154 402,206 304,272 188,318 96,322 72,312"
+                  fill="#000000"
+                />
+              </mask>
+
+              <!-- Exact region of the care swoosh ribbon + shadow -->
+              <clipPath id="dik-swoosh-region">
+                <polygon
+                  points="102,284 44,326 20,358 44,424 432,424 362,348 344,294 442,224 494,168 494,106 410,96 312,146 364,138 432,128 448,154 402,206 304,272 188,318 96,322 72,312"
+                />
+              </clipPath>
+
+              <!-- Animated progressive sweep reveal along the curved swoosh path -->
+              <mask id="dik-swoosh-sweep-mask">
+                <rect width="512" height="512" fill="#000000" />
+                <path
+                  id="dik-swoosh-mask-path"
+                  d="M 96 290 C 58 322, 34 348, 56 364 C 94 388, 224 358, 332 292 C 432 232, 476 168, 464 134 C 452 108, 384 114, 320 144"
+                  fill="none"
+                  stroke="#ffffff"
+                  stroke-width="115"
+                  stroke-linecap="round"
+                  pathLength="1000"
+                  stroke-dasharray="1000"
+                  stroke-dashoffset="1000"
+                />
+              </mask>
+
+              <linearGradient id="dik-orbit-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#059669" stop-opacity="0" />
+                <stop offset="55%" stop-color="#10b981" stop-opacity="0.7" />
+                <stop offset="100%" stop-color="#6ee7b7" stop-opacity="0.95" />
+              </linearGradient>
+            </defs>
+
+            <!-- 1. Solid DIK letters appear first -->
+            <image href="/logo.png?v=3" width="512" height="512" mask="url(#dik-base-mask)" />
+
+            <!-- 2. Curved care swoosh sweeps cleanly around DIK and stays on it -->
+            <g clip-path="url(#dik-swoosh-region)">
+              <image href="/logo.png?v=3" width="512" height="512" mask="url(#dik-swoosh-sweep-mask)" />
+            </g>
+
+            <!-- 3. Soft glowing emerald motion streak leading the swoosh around DIK -->
+            <path
+              id="dik-orbit-trail"
+              d="M 96 290 C 58 322, 34 348, 56 364 C 94 388, 224 358, 332 292 C 432 232, 476 168, 464 134 C 452 108, 384 114, 320 144"
+              fill="none"
+              stroke="url(#dik-orbit-grad)"
+              stroke-width="9"
+              stroke-linecap="round"
+              pathLength="1000"
+              stroke-dasharray="165 1000"
+              stroke-dashoffset="165"
+              opacity="0"
+            />
+          </svg>
+          <!-- 4. Full crisp logo settles seamlessly once swoosh completes -->
+          <img id="dikhan-splash-img" class="splash-logo splash-logo-full" src="/logo.png?v=3" alt="D.I. Khan Care" />
+        </div>
       </div>
       <div class="splash-copy-group">
         <div id="dikhan-splash-title" class="splash-title">D.I. Khan <span class="splash-title-accent">Care</span></div>
@@ -695,6 +776,8 @@
       var splash = document.getElementById('dikhan-app-splash');
       var emblem = document.getElementById('dikhan-splash-emblem');
       var splashImg = document.getElementById('dikhan-splash-img');
+      var swooshMaskPath = document.getElementById('dikhan-swoosh-mask-path');
+      var orbitTrail = document.getElementById('dikhan-orbit-trail');
       var titleEl = document.getElementById('dikhan-splash-title');
       var typeRowEl = document.getElementById('dikhan-splash-type-row');
       var subtitleEl = document.getElementById('dikhan-splash-subtitle');
@@ -713,40 +796,85 @@
         if (reducedMotion) {
           emblem.style.opacity = '1';
           emblem.style.transform = 'none';
+          if (splashImg) splashImg.style.opacity = '1';
           if (titleEl) { titleEl.style.opacity = '1'; titleEl.style.transform = 'none'; }
           if (typeRowEl) typeRowEl.style.opacity = '1';
           if (subtitleEl) subtitleEl.textContent = subtitleText;
           return;
         }
 
-        // Smooth GPU entrance using WAAPI
+        // 1. Slow, silky GPU entrance of DIK mark
         if (emblem.animate) {
           emblem.animate([
-            { opacity: 0, transform: 'translate3d(0, 14px, 0) scale(0.90)' },
+            { opacity: 0, transform: 'translate3d(0, 16px, 0) scale(0.92)' },
             { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
-          ], { duration: 540, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+          ], { duration: 760, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
         }
         emblem.style.opacity = '1';
         emblem.style.transform = 'translate3d(0, 0, 0) scale(1)';
 
+        // 2. Smooth orbital motion of the swoosh line around DIK, settling cleanly onto DIK
+        if (swooshMaskPath && swooshMaskPath.animate) {
+          swooshMaskPath.animate([
+            { strokeDashoffset: 1000 },
+            { strokeDashoffset: 0 }
+          ], {
+            duration: 1380,
+            delay: 340,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'forwards'
+          });
+        } else if (swooshMaskPath) {
+          swooshMaskPath.style.strokeDashoffset = '0';
+        }
+
+        if (orbitTrail && orbitTrail.animate) {
+          orbitTrail.animate([
+            { strokeDashoffset: 165, opacity: 0 },
+            { strokeDashoffset: 40, opacity: 0.95, offset: 0.14 },
+            { strokeDashoffset: -760, opacity: 0.85, offset: 0.82 },
+            { strokeDashoffset: -980, opacity: 0 }
+          ], {
+            duration: 1380,
+            delay: 340,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'forwards'
+          });
+        }
+
+        // Lock full logo seamlessly in place once the line finishes sweeping around DIK
+        if (splashImg && splashImg.animate) {
+          splashImg.animate([
+            { opacity: 0 },
+            { opacity: 1 }
+          ], {
+            duration: 280,
+            delay: 1620,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'forwards'
+          });
+        } else if (splashImg) {
+          splashImg.style.opacity = '1';
+        }
+
         if (titleEl && titleEl.animate) {
           titleEl.animate([
-            { opacity: 0, transform: 'translate3d(0, 10px, 0)' },
+            { opacity: 0, transform: 'translate3d(0, 12px, 0)' },
             { opacity: 1, transform: 'translate3d(0, 0, 0)' }
-          ], { duration: 480, delay: 90, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+          ], { duration: 720, delay: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
         }
         if (typeRowEl && typeRowEl.animate) {
           typeRowEl.animate([
             { opacity: 0 },
             { opacity: 1 }
-          ], { duration: 360, delay: 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+          ], { duration: 520, delay: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
         }
 
-        // Frame-locked rAF typewriter so animation never jitters during React hydration
+        // 3. Frame-locked rAF typewriter at a relaxed cadence
         if (subtitleEl) {
           var startTs = null;
-          var charDelay = 34;
-          var typeDelay = 200;
+          var charDelay = 48;
+          var typeDelay = 460;
           function tickTypewriter(ts) {
             if (dismissed) return;
             if (!startTs) startTs = ts;
@@ -790,6 +918,7 @@
         if (dismissed || !splash) return;
         dismissed = true;
         splash.style.pointerEvents = 'none';
+        if (splashImg) splashImg.style.opacity = '1';
 
         requestAnimationFrame(function () {
           splash.classList.add('splash-flying');
@@ -805,16 +934,14 @@
 
               var flight = emblem.animate([
                 {
-                  transform: 'translate3d(0px, 0px, 0) scale(1)',
-                  boxShadow: '0 20px 50px -14px rgba(15, 118, 110, 0.2), 0 0 0 1px rgba(15, 23, 42, 0.04)'
+                  transform: 'translate3d(0px, 0px, 0) scale(1)'
                 },
                 {
-                  transform: 'translate3d(' + dx.toFixed(2) + 'px, ' + dy.toFixed(2) + 'px, 0) scale(' + scale.toFixed(4) + ')',
-                  boxShadow: '0 2px 6px rgba(15, 23, 42, 0.08)'
+                  transform: 'translate3d(' + dx.toFixed(2) + 'px, ' + dy.toFixed(2) + 'px, 0) scale(' + scale.toFixed(4) + ')'
                 }
               ], {
-                duration: 760,
-                easing: 'cubic-bezier(0.19, 1, 0.22, 1)',
+                duration: 1180,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
                 fill: 'forwards'
               });
 
@@ -823,11 +950,11 @@
                 var handoff = emblem.animate([
                   { opacity: 1 },
                   { opacity: 0 }
-                ], { duration: 160, easing: 'ease-out', fill: 'forwards' });
+                ], { duration: 220, easing: 'ease-out', fill: 'forwards' });
                 handoff.onfinish = cleanupSplash;
-                setTimeout(cleanupSplash, 200);
+                setTimeout(cleanupSplash, 260);
               };
-              setTimeout(cleanupSplash, 1100);
+              setTimeout(cleanupSplash, 1650);
               return;
             }
           }
@@ -861,18 +988,18 @@
         }
       };
 
-      // Hold ~1.55s for silky entrance + typewriter completion + settle beat, then glide smoothly to navbar
+      // Hold ~2.45s so the line finishes sweeping around DIK and settles calmly, then glide smoothly to navbar
       setTimeout(function () {
         minHoldReached = true;
         if (appMounted) {
           window.__dismissDikhanSplash(false);
         }
-      }, reducedMotion ? 320 : 1550);
+      }, reducedMotion ? 320 : 2450);
 
       // Hard safety fallback
       setTimeout(function () {
         window.__dismissDikhanSplash(false);
-      }, 2800);
+      }, 4000);
     })();
   </script>
 

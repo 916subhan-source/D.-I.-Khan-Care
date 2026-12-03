@@ -1211,7 +1211,7 @@ export default function App() {
         <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 w-full">
           {/* Logo */}
           <button onClick={() => handleSwitchRole('home')} className="flex items-center gap-2.5 sm:gap-3 text-left group cursor-pointer flex-shrink-0">
-            <img src="/logo.png" alt="DIKHAN HEALTH CARE" className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover shadow-xs ring-1 ring-slate-900/5 dark:ring-white/10 flex-shrink-0 group-hover:scale-105 transition-transform bg-white" />
+            <img id="dikhan-navbar-logo" src="/logo.png" alt="DIKHAN HEALTH CARE" className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover shadow-xs ring-1 ring-slate-900/5 dark:ring-white/10 flex-shrink-0 group-hover:scale-105 transition-transform bg-white" />
             <div>
               <div className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base leading-tight tracking-tight whitespace-nowrap" style={{ fontFamily: 'Outfit,sans-serif' }}>D.I. Khan Care</div>
               <div className="text-[8px] sm:text-[9px] text-slate-400 dark:text-slate-400 uppercase tracking-[0.06em] sm:tracking-[0.15em] whitespace-nowrap">Doctor Appointment System</div>

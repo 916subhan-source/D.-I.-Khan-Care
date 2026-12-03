@@ -25,7 +25,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   </React.StrictMode>,
 );
 
-// Dismiss startup splash immediately once React mounts to eliminate mobile LCP delay
-if (typeof window !== 'undefined' && (window as any).__dismissDikhanSplash) {
+// Signal to the startup splash controller that React is mounted underneath
+if (typeof window !== 'undefined' && (window as any).__onDikhanAppMounted) {
+  (window as any).__onDikhanAppMounted();
+} else if (typeof window !== 'undefined' && (window as any).__dismissDikhanSplash) {
   (window as any).__dismissDikhanSplash();
 }

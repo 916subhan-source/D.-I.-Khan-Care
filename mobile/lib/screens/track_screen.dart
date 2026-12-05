@@ -81,10 +81,12 @@ class _TrackScreenState extends State<TrackScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final queueDoctor = _liveQueue?['doctor'];
     final nowServing = _liveQueue?['now_serving'];
     final upcoming = (_liveQueue?['upcoming'] is List)
         ? (_liveQueue!['upcoming'] as List)
         : const [];
+    final stats = _liveQueue?['stats'];
 
     return RefreshIndicator(
       color: const Color(0xFF0D9488),
@@ -189,9 +191,9 @@ class _TrackScreenState extends State<TrackScreen> {
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
-                                appt.status,
+                                appt.status.replaceAll('_', ' '),
                                 style: const TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 10.5,
                                   fontWeight: FontWeight.w700,
                                   color: Color(0xFF0F766E),
                                 ),
@@ -200,6 +202,14 @@ class _TrackScreenState extends State<TrackScreen> {
                           ],
                         ),
                         const SizedBox(height: 6),
+                        if (appt.tokenNumber != null)
+                          Text(
+                            'Token #${appt.tokenNumber}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF0F766E),
+                            ),
+                          ),
                         Text('Slip: ${appt.slipNumber ?? appt.id}'),
                         Text(
                             'Patient: ${appt.patientName ?? '-'} (${appt.patientPhone ?? '-'})'),
@@ -231,15 +241,17 @@ class _TrackScreenState extends State<TrackScreen> {
                     children: [
                       const Icon(Icons.sensors, color: Color(0xFF2DD4BF), size: 18),
                       const SizedBox(width: 8),
-                      const Text(
-                        'Live Clinic Queue Board',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                      const Expanded(
+                        child: Text(
+                          'Live Clinic Queue Board',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
-                      const Spacer(),
                       IconButton(
                         onPressed: _loadLiveQueue,
                         icon: const Icon(Icons.refresh, color: Colors.white70),
@@ -254,7 +266,18 @@ class _TrackScreenState extends State<TrackScreen> {
                       ),
                     )
                   else ...[
-                    const SizedBox(height: 8),
+                    if (queueDoctor is Map) ...[
+                      Text(
+                        '${queueDoctor['name'] ?? 'Clinic'} • ${queueDoctor['specialty'] ?? ''}',
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                    ],
+                    const SizedBox(height: 4),
                     Text(
                       nowServing is Map
                           ? 'Now Serving Token #${nowServing['token_number'] ?? '-'} • ${nowServing['patient_name'] ?? ''}'
@@ -265,11 +288,40 @@ class _TrackScreenState extends State<TrackScreen> {
                         fontSize: 14,
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     Text(
-                      'Upcoming in Queue: ${upcoming.length}',
+                      stats is Map
+                          ? 'Waiting: ${stats['waiting'] ?? upcoming.length} • Completed: ${stats['completed'] ?? 0}'
+                          : 'Upcoming in Queue: ${upcoming.length}',
                       style: const TextStyle(color: Colors.white70, fontSize: 12.5),
                     ),
+                    if (upcoming.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: upcoming.take(4).map((u) {
+                          final token = (u is Map) ? u['token_number'] : null;
+                          final pName = (u is Map) ? u['patient_name'] : null;
+                          return Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: Colors.white10,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              '#${token ?? '-'} ${pName ?? ''}'.trim(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ],
                   ],
                 ],
               ),

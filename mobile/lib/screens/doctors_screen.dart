@@ -62,16 +62,32 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
     }
   }
 
+  bool _matchesSpecialty(String docSpecialty, String selectedFilter) {
+    if (selectedFilter == 'All') return true;
+    final spec = docSpecialty.toLowerCase();
+    switch (selectedFilter.toLowerCase()) {
+      case 'general surgeon':
+        return spec.contains('general') && spec.contains('surgeon');
+      case 'plastic surgeon':
+        return spec.contains('plastic');
+      case 'child specialist':
+        return spec.contains('child') || spec.contains('pediat');
+      case 'gynecologist':
+        return spec.contains('gyn');
+      case 'cardiologist':
+        return spec.contains('cardio');
+      case 'dermatologist':
+        return spec.contains('dermat') || spec.contains('skin');
+      default:
+        return spec.contains(selectedFilter.toLowerCase());
+    }
+  }
+
   List<Doctor> get _filteredDoctors {
     final q = _searchCtrl.text.trim().toLowerCase();
     return _doctors.where((doc) {
-      if (_selectedSpecialty != 'All') {
-        final specLower = doc.specialty.toLowerCase();
-        final filterLower = _selectedSpecialty.toLowerCase();
-        if (!specLower.contains(filterLower) &&
-            !(filterLower == 'child specialist' && specLower.contains('pediat'))) {
-          return false;
-        }
+      if (!_matchesSpecialty(doc.specialty, _selectedSpecialty)) {
+        return false;
       }
       if (q.isEmpty) return true;
       return doc.fullName.toLowerCase().contains(q) ||
@@ -394,30 +410,34 @@ class _DoctorCard extends StatelessWidget {
             const Divider(height: 18, color: Color(0xFFF1F5F9)),
             Row(
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Rs. ${doctor.feeClinic.toInt()}',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF0F172A),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Rs. ${doctor.feeClinic.toInt()}',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF0F172A),
+                        ),
                       ),
-                    ),
-                    Text(
-                      doctor.nextAvailableSlot ?? 'Check schedule',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: doctor.isAvailableToday
-                            ? const Color(0xFF059669)
-                            : const Color(0xFF64748B),
+                      Text(
+                        doctor.nextAvailableSlot ?? 'Check schedule',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: doctor.isAvailableToday
+                              ? const Color(0xFF059669)
+                              : const Color(0xFF64748B),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 10),
                 FilledButton.icon(
                   onPressed: onBookTap,
                   icon: const Icon(Icons.calendar_month, size: 16),

@@ -171,11 +171,30 @@ class AppointmentItem {
     this.notes,
   });
 
+  bool get isMarkedLate => (notes ?? '').contains('[LATE_PUSHED_TO_END]');
+
+  static int? _parseTokenFromSlip(String? slip) {
+    if (slip == null || slip.trim().isEmpty) return null;
+    final parts = slip.trim().split('-');
+    if (parts.length >= 4) {
+      final parsed = int.tryParse(parts[3]);
+      if (parsed != null && parsed >= 1 && parsed <= 999) {
+        return parsed;
+      }
+    }
+    return null;
+  }
+
   factory AppointmentItem.fromJson(Map<String, dynamic> json) {
+    final slip = json['slip_number']?.toString();
+    final rawToken = json['token_number'];
+    final parsedToken = (rawToken is num)
+        ? rawToken.toInt()
+        : int.tryParse(rawToken?.toString() ?? '') ?? _parseTokenFromSlip(slip);
     return AppointmentItem(
       id: (json['id'] ?? '').toString(),
       status: (json['status'] ?? 'PENDING').toString(),
-      slipNumber: json['slip_number']?.toString(),
+      slipNumber: slip,
       patientName: json['patient_name']?.toString(),
       patientPhone: json['patient_phone']?.toString(),
       doctorName: json['doctor_name']?.toString(),
@@ -187,9 +206,7 @@ class AppointmentItem {
       feeAmount: (json['fee_amount'] is num)
           ? (json['fee_amount'] as num).toDouble()
           : double.tryParse(json['fee_amount']?.toString() ?? '1000') ?? 1000,
-      tokenNumber: (json['token_number'] is num)
-          ? (json['token_number'] as num).toInt()
-          : null,
+      tokenNumber: parsedToken,
       notes: json['notes']?.toString(),
     );
   }

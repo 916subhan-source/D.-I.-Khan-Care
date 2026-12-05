@@ -310,6 +310,17 @@ class QueueAppointmentCard extends StatelessWidget {
               'Fee: Rs. ${appt.feeAmount.toInt()} • ${appt.paymentStatus ?? 'PENDING_CASH'}',
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
             ),
+            if (appt.isMarkedLate) ...[
+              const SizedBox(height: 4),
+              const Text(
+                'Marked Late • Pushed to end of shift',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFFD97706),
+                ),
+              ),
+            ],
             if (actions.isNotEmpty) ...[
               const SizedBox(height: 8),
               Wrap(spacing: 8, runSpacing: 6, children: actions),

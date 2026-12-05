@@ -190,29 +190,29 @@ class _DoctorAppScreenState extends State<DoctorAppScreen> {
           else
             ..._filtered.map((appt) {
               final isConfirmed = appt.status == 'CONFIRMED';
-              final isLate = appt.status == 'LATE';
+              final isLate = appt.isMarkedLate;
               final isPending = appt.status == 'PENDING_ASSISTANT_APPROVAL';
               final isPaid = appt.paymentStatus == 'PAID';
 
               return QueueAppointmentCard(
                 appt: appt,
                 actions: [
-                  if (!isPaid && (isConfirmed || isPending || isLate))
+                  if (!isPaid && (isConfirmed || isPending))
                     OutlinedButton(
                       onPressed: () => _runAction(appt, 'mark-paid'),
                       child: const Text('Mark Paid'),
                     ),
-                  if (isConfirmed || isLate)
+                  if (isConfirmed && isPaid)
                     FilledButton(
                       onPressed: () => _runAction(appt, 'complete'),
                       child: const Text('Complete'),
                     ),
-                  if (isConfirmed)
+                  if (isConfirmed && !isLate)
                     TextButton(
                       onPressed: () => _runAction(appt, 'mark-late'),
                       child: const Text('Late'),
                     ),
-                  if (isLate)
+                  if (isConfirmed && isLate)
                     TextButton(
                       onPressed: () => _runAction(appt, 'restore-calling-order'),
                       child: const Text('Restore'),

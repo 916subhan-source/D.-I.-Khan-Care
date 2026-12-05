@@ -61,7 +61,7 @@ class ApiService {
     return map;
   }
 
-  dynamic _decodeResponse(http.Response response) {
+  dynamic _decodeResponse(http.Response response, {bool clearOn401 = false}) {
     final text = response.body;
     dynamic decoded;
     if (text.isNotEmpty) {
@@ -76,10 +76,25 @@ class ApiService {
       return decoded;
     }
 
+    if (response.statusCode == 401 && clearOn401) {
+      _accessToken = null;
+      _currentUser = null;
+      SharedPreferences.getInstance().then((prefs) async {
+        await prefs.remove(_tokenKey);
+        await prefs.remove(_userKey);
+      });
+    }
+
     String errMsg = 'Server request failed (${response.statusCode}).';
     if (decoded is Map<String, dynamic>) {
-      if (decoded['detail'] is String) {
-        errMsg = decoded['detail'];
+      final detail = decoded['detail'];
+      if (detail is String && detail.isNotEmpty) {
+        errMsg = detail;
+      } else if (detail is List && detail.isNotEmpty) {
+        final first = detail.first;
+        if (first is Map<String, dynamic> && first['msg'] is String) {
+          errMsg = first['msg'] as String;
+        }
       } else if (decoded['message'] is String) {
         errMsg = decoded['message'];
       }
@@ -161,7 +176,7 @@ class ApiService {
         .post(
           uri,
           headers: _headers(),
-          body: jsonEncode({'contact': contact.trim(), 'slot_id': slotId}),
+          body: jsonEncode({'phone': contact.trim(), 'slot_id': slotId}),
         )
         .timeout(_timeout);
     _decodeResponse(res);
@@ -276,7 +291,7 @@ class ApiService {
     final res = await _client
         .get(uri, headers: _headers(withAuth: true))
         .timeout(_timeout);
-    final data = _decodeResponse(res);
+    final data = _decodeResponse(res, clearOn401: true);
     if (data is List) {
       return data
           .whereType<Map<String, dynamic>>()
@@ -296,7 +311,7 @@ class ApiService {
     final res = await _client
         .post(uri, headers: _headers(withAuth: true))
         .timeout(_timeout);
-    _decodeResponse(res);
+    _decodeResponse(res, clearOn401: true);
   }
 
   Future<DoctorAnalytics> fetchDoctorAnalytics() async {
@@ -304,7 +319,7 @@ class ApiService {
     final res = await _client
         .get(uri, headers: _headers(withAuth: true))
         .timeout(_timeout);
-    final data = _decodeResponse(res);
+    final data = _decodeResponse(res, clearOn401: true);
     if (data is Map<String, dynamic>) {
       return DoctorAnalytics.fromJson(data);
     }
@@ -316,7 +331,7 @@ class ApiService {
     final res = await _client
         .get(uri, headers: _headers(withAuth: true))
         .timeout(_timeout);
-    final data = _decodeResponse(res);
+    final data = _decodeResponse(res, clearOn401: true);
     if (data is List) {
       return data
           .whereType<Map<String, dynamic>>()
@@ -349,6 +364,7 @@ class ApiService {
           }),
         )
         .timeout(_timeout);
-    return (_decodeResponse(res) as Map<String, dynamic>?) ?? {};
+    return (_decodeResponse(res, clearOn401: true) as Map<String, dynamic>?) ??
+        {};
   }
 }

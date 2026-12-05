@@ -283,7 +283,7 @@ class _AssistantAppScreenState extends State<AssistantAppScreen> {
             ..._filteredQueue.map((appt) {
               final isPending = appt.status == 'PENDING_ASSISTANT_APPROVAL';
               final isConfirmed = appt.status == 'CONFIRMED';
-              final isLate = appt.status == 'LATE';
+              final isLate = appt.isMarkedLate;
               final isPaid = appt.paymentStatus == 'PAID';
 
               return QueueAppointmentCard(
@@ -299,15 +299,25 @@ class _AssistantAppScreenState extends State<AssistantAppScreen> {
                       onPressed: () => _runAction(appt, 'reject'),
                       child: const Text('Reject'),
                     ),
-                  if (!isPaid && (isPending || isConfirmed || isLate))
+                  if (!isPaid && (isPending || isConfirmed))
                     OutlinedButton(
                       onPressed: () => _runAction(appt, 'mark-paid'),
                       child: const Text('Mark Paid'),
                     ),
-                  if (isConfirmed || isLate)
+                  if (isConfirmed && isPaid)
                     FilledButton.tonal(
                       onPressed: () => _runAction(appt, 'complete'),
                       child: const Text('Complete'),
+                    ),
+                  if (isConfirmed && !isLate)
+                    TextButton(
+                      onPressed: () => _runAction(appt, 'mark-late'),
+                      child: const Text('Late'),
+                    ),
+                  if (isConfirmed && isLate)
+                    TextButton(
+                      onPressed: () => _runAction(appt, 'restore-calling-order'),
+                      child: const Text('Restore'),
                     ),
                 ],
               );
@@ -335,6 +345,7 @@ class _AssistantAppScreenState extends State<AssistantAppScreen> {
       children: [
         DropdownButtonFormField<LinkedDoctor>(
           value: _posDoctor,
+          isExpanded: true,
           decoration: const InputDecoration(
             labelText: 'Select Linked Doctor',
             border: OutlineInputBorder(),
@@ -345,7 +356,10 @@ class _AssistantAppScreenState extends State<AssistantAppScreen> {
               .map(
                 (d) => DropdownMenuItem(
                   value: d,
-                  child: Text('${d.doctorName} (${d.specialty})'),
+                  child: Text(
+                    '${d.doctorName} (${d.specialty})',
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               )
               .toList(),

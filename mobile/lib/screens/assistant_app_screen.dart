@@ -213,21 +213,25 @@ class _AssistantAppScreenState extends State<AssistantAppScreen> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: SegmentedButton<int>(
-            segments: const [
-              ButtonSegment(
-                value: 0,
-                icon: Icon(Icons.fact_check_outlined, size: 16),
-                label: Text('Reception Queue'),
-              ),
-              ButtonSegment(
-                value: 1,
-                icon: Icon(Icons.add_box_outlined, size: 16),
-                label: Text('Walk-In Desk'),
-              ),
-            ],
-            selected: {_tab},
-            onSelectionChanged: (v) => setState(() => _tab = v.first),
+          child: SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<int>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(
+                  value: 0,
+                  icon: Icon(Icons.fact_check_outlined, size: 16),
+                  label: Text('Queue', overflow: TextOverflow.ellipsis),
+                ),
+                ButtonSegment(
+                  value: 1,
+                  icon: Icon(Icons.add_box_outlined, size: 16),
+                  label: Text('Walk-In Desk', overflow: TextOverflow.ellipsis),
+                ),
+              ],
+              selected: {_tab},
+              onSelectionChanged: (v) => setState(() => _tab = v.first),
+            ),
           ),
         ),
         const SizedBox(height: 8),
@@ -379,7 +383,7 @@ class _AssistantAppScreenState extends State<AssistantAppScreen> {
           )
         else
           SizedBox(
-            height: 70,
+            height: 76,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: _posSlots.length,

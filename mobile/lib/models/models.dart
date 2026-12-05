@@ -302,4 +302,14 @@ class LinkedDoctor {
           : double.tryParse('${json['fee_clinic'] ?? 1000}') ?? 1000,
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LinkedDoctor &&
+          runtimeType == other.runtimeType &&
+          doctorId == other.doctorId;
+
+  @override
+  int get hashCode => doctorId.hashCode;
 }

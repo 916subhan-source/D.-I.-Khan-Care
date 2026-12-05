@@ -238,6 +238,23 @@ class QueueAppointmentCard extends StatelessWidget {
     required this.actions,
   });
 
+  String _shortStatus(String raw) {
+    switch (raw.toUpperCase()) {
+      case 'PENDING_ASSISTANT_APPROVAL':
+        return 'Pending';
+      case 'CONFIRMED':
+        return 'Confirmed';
+      case 'COMPLETED':
+        return 'Completed';
+      case 'CANCELLED':
+        return 'Cancelled';
+      case 'REJECTED':
+        return 'Rejected';
+      default:
+        return raw.replaceAll('_', ' ');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -277,16 +294,19 @@ class QueueAppointmentCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     appt.patientName ?? 'Patient',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 15,
                     ),
                   ),
                 ),
+                const SizedBox(width: 6),
                 Chip(
                   label: Text(
-                    appt.status.replaceAll('_', ' '),
-                    style: const TextStyle(fontSize: 10),
+                    _shortStatus(appt.status),
+                    style: const TextStyle(fontSize: 10.5),
                   ),
                   visualDensity: VisualDensity.compact,
                 ),

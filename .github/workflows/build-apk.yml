@@ -96,7 +96,7 @@ jobs:
         run: |
           if ! flutter test > /tmp/test.log 2>&1; then
             cat /tmp/test.log
-            tail -n 10 /tmp/test.log | while IFS= read -r line; do
+            grep -E "RenderFlex|overflowed|EXCEPTION|Expected:|Actual:|Failed assertion|Some tests failed|failed" /tmp/test.log | head -n 10 | while IFS= read -r line; do
               [ -n "$line" ] && echo "::error::$line"
             done
             exit 1

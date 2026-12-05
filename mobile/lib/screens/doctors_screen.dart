@@ -202,7 +202,7 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
           ),
           const SizedBox(height: 12),
           SizedBox(
-            height: 38,
+            height: 48,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: _specialtyChips.length,

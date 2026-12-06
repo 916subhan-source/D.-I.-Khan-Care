@@ -228,6 +228,90 @@ class StaffHeaderBanner extends StatelessWidget {
   }
 }
 
+class StaffTabSwitch extends StatelessWidget {
+  final int selectedIndex;
+  final ValueChanged<int> onChanged;
+  final String firstLabel;
+  final IconData firstIcon;
+  final String secondLabel;
+  final IconData secondIcon;
+
+  const StaffTabSwitch({
+    super.key,
+    required this.selectedIndex,
+    required this.onChanged,
+    required this.firstLabel,
+    required this.firstIcon,
+    required this.secondLabel,
+    required this.secondIcon,
+  });
+
+  Widget _buildTab({
+    required int index,
+    required String label,
+    required IconData icon,
+  }) {
+    final active = selectedIndex == index;
+    return Expanded(
+      child: Material(
+        color: active ? Colors.white : Colors.transparent,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: () => onChanged(index),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    icon,
+                    size: 16,
+                    color: active
+                        ? const Color(0xFF0F766E)
+                        : const Color(0xFF475569),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+                      color: active
+                          ? const Color(0xFF0F172A)
+                          : const Color(0xFF475569),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE2E8F0),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          _buildTab(index: 0, label: firstLabel, icon: firstIcon),
+          const SizedBox(width: 4),
+          _buildTab(index: 1, label: secondLabel, icon: secondIcon),
+        ],
+      ),
+    );
+  }
+}
+
 class QueueAppointmentCard extends StatelessWidget {
   final AppointmentItem appt;
   final List<Widget> actions;

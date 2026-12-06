@@ -120,25 +120,13 @@ class _DoctorAppScreenState extends State<DoctorAppScreen> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<int>(
-              showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(
-                  value: 0,
-                  icon: Icon(Icons.queue, size: 16),
-                  label: Text('Queue', overflow: TextOverflow.ellipsis),
-                ),
-                ButtonSegment(
-                  value: 1,
-                  icon: Icon(Icons.analytics_outlined, size: 16),
-                  label: Text('Clinic Analytics', overflow: TextOverflow.ellipsis),
-                ),
-              ],
-              selected: {_tab},
-              onSelectionChanged: (v) => setState(() => _tab = v.first),
-            ),
+          child: StaffTabSwitch(
+            selectedIndex: _tab,
+            onChanged: (v) => setState(() => _tab = v),
+            firstLabel: 'Queue',
+            firstIcon: Icons.queue,
+            secondLabel: 'Clinic Analytics',
+            secondIcon: Icons.analytics_outlined,
           ),
         ),
         const SizedBox(height: 8),

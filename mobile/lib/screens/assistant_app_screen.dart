@@ -213,25 +213,13 @@ class _AssistantAppScreenState extends State<AssistantAppScreen> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<int>(
-              showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(
-                  value: 0,
-                  icon: Icon(Icons.fact_check_outlined, size: 16),
-                  label: Text('Queue', overflow: TextOverflow.ellipsis),
-                ),
-                ButtonSegment(
-                  value: 1,
-                  icon: Icon(Icons.add_box_outlined, size: 16),
-                  label: Text('Walk-In Desk', overflow: TextOverflow.ellipsis),
-                ),
-              ],
-              selected: {_tab},
-              onSelectionChanged: (v) => setState(() => _tab = v.first),
-            ),
+          child: StaffTabSwitch(
+            selectedIndex: _tab,
+            onChanged: (v) => setState(() => _tab = v),
+            firstLabel: 'Queue',
+            firstIcon: Icons.fact_check_outlined,
+            secondLabel: 'Walk-In Desk',
+            secondIcon: Icons.add_box_outlined,
           ),
         ),
         const SizedBox(height: 8),
@@ -432,6 +420,7 @@ class _AssistantAppScreenState extends State<AssistantAppScreen> {
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           value: _posPayment,
+          isExpanded: true,
           decoration: const InputDecoration(
             labelText: 'Cash Payment Status',
             border: OutlineInputBorder(),
@@ -439,8 +428,14 @@ class _AssistantAppScreenState extends State<AssistantAppScreen> {
             fillColor: Colors.white,
           ),
           items: const [
-            DropdownMenuItem(value: 'PENDING_CASH', child: Text('Pay Later at Desk')),
-            DropdownMenuItem(value: 'PAID', child: Text('Cash Paid Now')),
+            DropdownMenuItem(
+              value: 'PENDING_CASH',
+              child: Text('Pay Later at Desk', overflow: TextOverflow.ellipsis),
+            ),
+            DropdownMenuItem(
+              value: 'PAID',
+              child: Text('Cash Paid Now', overflow: TextOverflow.ellipsis),
+            ),
           ],
           onChanged: (v) {
             if (v != null) setState(() => _posPayment = v);

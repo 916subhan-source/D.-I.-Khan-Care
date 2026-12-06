@@ -138,13 +138,17 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
                   children: [
                     Icon(Icons.verified_user, color: Color(0xFF99F6E4), size: 18),
                     SizedBox(width: 6),
-                    Text(
-                      'PMDC-VERIFIED SPECIALISTS • D.I. KHAN',
-                      style: TextStyle(
-                        color: Color(0xFFCCFBF1),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.6,
+                    Expanded(
+                      child: Text(
+                        'PMDC-VERIFIED SPECIALISTS • D.I. KHAN',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Color(0xFFCCFBF1),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.6,
+                        ),
                       ),
                     ),
                   ],
@@ -726,45 +730,51 @@ class _DoctorBookingSheetState extends State<_DoctorBookingSheet> {
                     style: const TextStyle(color: Color(0xFFBE123C), fontSize: 12.5),
                   ),
                 ),
-              Row(
-                children: [
-                  TextButton(
-                    onPressed: _submitting
-                        ? null
-                        : () async {
-                            try {
-                              await widget.api.resendBookingOtp(
-                                contact: _phoneCtrl.text,
-                                slotId: _selectedSlot!.id,
-                              );
-                              if (!mounted) return;
-                              setState(() {
-                                _formError = null;
-                                _bookingMessage =
-                                    'A new 6-digit verification code was sent.';
-                              });
-                            } catch (e) {
-                              if (!mounted) return;
-                              setState(() => _formError = e.toString());
-                            }
-                          },
-                    child: const Text('Resend Code'),
-                  ),
-                  const Spacer(),
-                  FilledButton(
-                    onPressed: _submitting ? null : _verifyOtp,
-                    child: _submitting
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Text('Verify & Confirm'),
-                  ),
-                ],
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    TextButton(
+                      onPressed: _submitting
+                          ? null
+                          : () async {
+                              try {
+                                await widget.api.resendBookingOtp(
+                                  contact: _phoneCtrl.text,
+                                  slotId: _selectedSlot!.id,
+                                );
+                                if (!mounted) return;
+                                setState(() {
+                                  _formError = null;
+                                  _bookingMessage =
+                                      'A new 6-digit verification code was sent.';
+                                });
+                              } catch (e) {
+                                if (!mounted) return;
+                                setState(() => _formError = e.toString());
+                              }
+                            },
+                      child: const Text('Resend Code'),
+                    ),
+                    FilledButton(
+                      onPressed: _submitting ? null : _verifyOtp,
+                      child: _submitting
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text('Verify & Confirm'),
+                    ),
+                  ],
+                ),
               ),
             ] else ...[
               const Text(

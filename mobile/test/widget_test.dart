@@ -326,12 +326,14 @@ void main() {
       find.widgetWithText(TextField, '6-Digit Verification Code'),
       '123456',
     );
+    await tester.ensureVisible(find.text('Verify & Confirm'));
     await tester.tap(find.text('Verify & Confirm'));
     await tester.pumpAndSettle();
 
     expect(find.text('Digital Token Slip Generated'), findsOneWidget);
     expect(find.text('DIK-SURG-20261206-003-8821'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Done'));
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 
@@ -344,6 +346,7 @@ void main() {
       find.widgetWithText(TextField, 'Mobile / WhatsApp Number'),
       '03001234567',
     );
+    await tester.ensureVisible(find.text('Track Status'));
     await tester.tap(find.text('Track Status'));
     await tester.pumpAndSettle();
 

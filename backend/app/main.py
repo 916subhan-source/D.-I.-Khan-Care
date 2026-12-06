@@ -500,6 +500,178 @@ async def ai_chatbot_endpoint(request: Request):
         }
     )
 
+def _doctor_slug(full_name: str, doc_id: str) -> str:
+    name_lower = (full_name or "").lower()
+    if "waqar" in name_lower or "gandapur" in name_lower:
+        return "dr-waqar-khan-gandapur"
+    if "naveed" in name_lower:
+        return "dr-naveed-khan"
+    if "ali" in name_lower and ("raza" in name_lower or "surgeon" in name_lower):
+        return "dr-ali-raza"
+    import re as _re
+    clean_n = _re.sub(
+        r"[^a-z0-9]+",
+        "-",
+        _re.sub(r"^(dr\.?|surgeon)\s+", "", name_lower, flags=_re.I),
+    ).strip("-")
+    return f"dr-{clean_n}" if clean_n else doc_id
+
+
+_SPECIALTY_META = {
+    "cardiologist": {
+        "match": ("cardio", "heart"),
+        "title": "Best Cardiologist & Heart Specialist in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Find & book top PMDC-verified Cardiologists and Heart Specialists in Dera Ismail Khan. ECG, 2D Echo, blood pressure control, and cardiac care opposite DHQ Hospital.",
+        "keywords": "cardiologist in dera ismail khan, heart specialist di khan, ecg echo di khan, blood pressure doctor di khan",
+    },
+    "child-specialist": {
+        "match": ("child", "pediat"),
+        "title": "Best Child Specialist & Pediatrician in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Consult PMDC-verified Child Specialists & Pediatricians in D.I. Khan. Infant healthcare, vaccination, child OPD, and pediatric clinics opposite DHQ Hospital.",
+        "keywords": "child specialist in dera ismail khan, pediatrician di khan, bacho ka doctor di khan, child clinic di khan",
+    },
+    "general-surgeon": {
+        "match": ("general surgeon", "laparoscopic", "surgeon", "surgery"),
+        "title": "Best General Surgeon in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Consult top PMDC-verified General Surgeons in D.I. Khan for gallbladder, hernia, appendix, piles, and elective surgical procedures.",
+        "keywords": "general surgeon in dera ismail khan, surgeon di khan, hernia surgery di khan, appendix doctor di khan",
+    },
+    "laparoscopic-surgeon": {
+        "match": ("laparoscopic", "general & laparoscopic", "surgeon"),
+        "title": "Best Laparoscopic Surgeon (Pitta & Keyhole Surgery) in Dera Ismail Khan | D.I. Khan Care",
+        "desc": "Book appointments with top Laparoscopic Surgeons in D.I. Khan for gallbladder stones (pitta operation), hernia repair, and keyhole surgery.",
+        "keywords": "laparoscopic surgeon in dera ismail khan, pitta operation di khan, gallbladder surgery di khan, keyhole surgery",
+    },
+    "plastic-surgeon": {
+        "match": ("plastic", "aesthetic", "cosmetic", "face"),
+        "title": "Best Plastic & Aesthetic Surgeon in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Consult PMDC-verified Plastic, Aesthetic & Cosmetic Surgeons in D.I. Khan for hair transplant (FUE), burn care, scar revision, and reconstructive surgery.",
+        "keywords": "plastic surgeon in dera ismail khan, hair transplant di khan, aesthetic surgeon di khan, scar revision",
+    },
+    "medical-specialist": {
+        "match": ("medical specialist", "internal medicine"),
+        "title": "Best Medical Specialist (FCPS Medicine) in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Consult top PMDC-verified Medical Specialists in Dera Ismail Khan for diabetes, hypertension, fever, thyroid, liver, and adult internal medicine care.",
+        "keywords": "medical specialist in dera ismail khan, best medical specialist di khan, internal medicine di khan, sugar bp doctor",
+    },
+    "general-physician": {
+        "match": ("physician", "general medicine", "internal medicine"),
+        "title": "Best General Physician in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Consult top PMDC-verified General Physicians and Internal Medicine Specialists in Dera Ismail Khan for diabetes, blood pressure, and fever care.",
+        "keywords": "general physician dera ismail khan, bukhar ka doctor di khan, sugar blood pressure specialist di khan",
+    },
+    "gynecologist": {
+        "match": ("gyn", "obstetric"),
+        "title": "Best Gynecologist & Maternity Specialist in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Consult PMDC-verified Gynecologists in D.I. Khan for maternal checkups, pregnancy care, normal delivery, and women's health clinics.",
+        "keywords": "gynecologist in dera ismail khan, lady doctor di khan, pregnancy specialist di khan",
+    },
+    "orthopedic-surgeon": {
+        "match": ("ortho", "bone", "joint"),
+        "title": "Best Orthopedic Surgeon in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Find verified Orthopedic Surgeons in D.I. Khan for bone fractures, joint pain, arthritis, knee replacement, and orthopedic trauma.",
+        "keywords": "orthopedic surgeon in dera ismail khan, bone fracture doctor di khan, joint pain specialist di khan",
+    },
+    "dermatologist": {
+        "match": ("dermat", "skin"),
+        "title": "Best Dermatologist & Skin Specialist in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Book online appointments with verified Skin Specialists & Dermatologists in D.I. Khan for acne, eczema, skin allergy, and laser care.",
+        "keywords": "dermatologist in dera ismail khan, skin specialist di khan, acne treatment di khan",
+    },
+    "urologist": {
+        "match": ("urolog",),
+        "title": "Best Urologist in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Consult verified Urologists in D.I. Khan for laser kidney stone removal, prostate treatment, and urinary tract care.",
+        "keywords": "urologist in dera ismail khan, kidney stone doctor di khan",
+    },
+    "neurologist": {
+        "match": ("neurolog",),
+        "title": "Best Neurologist in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Book consultation with top Neurologists in D.I. Khan for migraine, stroke management, epilepsy, and nerve care.",
+        "keywords": "neurologist in dera ismail khan, brain nerve doctor di khan",
+    },
+    "gastroenterologist": {
+        "match": ("gastro", "hepat"),
+        "title": "Best Gastroenterologist in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Consult PMDC-verified Gastroenterologists in D.I. Khan for stomach, liver, hepatitis, endoscopy, and digestive clinics.",
+        "keywords": "gastroenterologist in dera ismail khan, stomach liver specialist di khan",
+    },
+    "psychiatrist": {
+        "match": ("psych",),
+        "title": "Best Psychiatrist in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Consult leading Psychiatrists in D.I. Khan for anxiety, depression, sleep disorders, and mental health counseling.",
+        "keywords": "psychiatrist in dera ismail khan, mental health doctor di khan",
+    },
+    "pulmonologist": {
+        "match": ("pulmo", "chest"),
+        "title": "Best Pulmonologist & Chest Specialist in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Find Chest Specialists & Pulmonologists in D.I. Khan for asthma, chronic cough, COPD, and respiratory clinics.",
+        "keywords": "pulmonologist in dera ismail khan, chest specialist di khan",
+    },
+    "ent-specialist": {
+        "match": ("ent", "otolaryng"),
+        "title": "Best ENT Specialist in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Book appointments with verified ENT Specialists in D.I. Khan for ear, nose, throat, sinusitis, and tonsil care.",
+        "keywords": "ent specialist in dera ismail khan, ear nose throat doctor di khan",
+    },
+    "eye-specialist": {
+        "match": ("eye", "ophthalm"),
+        "title": "Best Eye Specialist & Ophthalmologist in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Consult Eye Specialists & Ophthalmologists in D.I. Khan for cataract surgery, vision testing, and glaucoma care.",
+        "keywords": "eye specialist in dera ismail khan, ophthalmologist di khan",
+    },
+    "dentist": {
+        "match": ("dent", "oral"),
+        "title": "Best Dentist in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Consult top Dentists in Dera Ismail Khan for scaling, root canal, implants, braces, and oral healthcare.",
+        "keywords": "dentist in dera ismail khan, dental clinic di khan",
+    },
+    "rheumatologist": {
+        "match": ("rheuma",),
+        "title": "Best Rheumatologist in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Top PMDC-verified Rheumatologists in D.I. Khan for arthritis, joint inflammation, gout, and musculoskeletal care.",
+        "keywords": "rheumatologist in dera ismail khan, joint pain arthritis doctor di khan",
+    },
+    "nephrologist": {
+        "match": ("nephro",),
+        "title": "Best Nephrologist in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Consult Kidney & Nephrology Specialists in D.I. Khan for kidney care and dialysis management.",
+        "keywords": "nephrologist in dera ismail khan, kidney doctor di khan",
+    },
+    "endocrinologist": {
+        "match": ("endo", "diabet"),
+        "title": "Best Endocrinologist & Diabetes Specialist in Dera Ismail Khan | D.I. Khan Care",
+        "desc": "Consult Diabetes, Thyroid & Hormone Specialists in Dera Ismail Khan.",
+        "keywords": "endocrinologist in dera ismail khan, diabetes thyroid doctor di khan",
+    },
+    "neurosurgeon": {
+        "match": ("neurosurg",),
+        "title": "Best Neurosurgeon in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Consult Neurosurgeons in Dera Ismail Khan for spine and brain surgery evaluations.",
+        "keywords": "neurosurgeon in dera ismail khan, spine surgeon di khan",
+    },
+    "oncologist": {
+        "match": ("oncol",),
+        "title": "Best Oncologist in Dera Ismail Khan — Book Online | D.I. Khan Care",
+        "desc": "Find Oncology Consultants in Dera Ismail Khan for cancer diagnosis and care coordination.",
+        "keywords": "oncologist in dera ismail khan, cancer specialist di khan",
+    },
+}
+
+
+def _specialty_slugs_for_doctor(specialty: str) -> list[str]:
+    spec_l = (specialty or "").lower()
+    matched = []
+    for slug, info in _SPECIALTY_META.items():
+        if slug == "general-surgeon" and "plastic" in spec_l and "general" not in spec_l:
+            continue
+        if slug == "laparoscopic-surgeon" and "laparoscopic" not in spec_l:
+            continue
+        if any(tok in spec_l for tok in info["match"]):
+            matched.append(slug)
+    return matched
+
+
 @app.api_route("/sitemap.xml", methods=["GET", "HEAD"])
 async def dynamic_sitemap():
     try:
@@ -516,31 +688,14 @@ async def dynamic_sitemap():
             res = await session.execute(stmt)
             rows = res.all()
 
-        specialties = [
-            "laparoscopic-surgeon",
-            "general-surgeon",
-            "cardiologist",
-            "child-specialist",
-            "gynecologist",
-            "orthopedic-surgeon",
-            "general-physician",
-            "medical-specialist",
-            "plastic-surgeon",
-            "dermatologist",
-            "urologist",
-            "neurologist",
-            "gastroenterologist",
-            "psychiatrist",
-            "pulmonologist",
-            "ent-specialist",
-            "eye-specialist",
-            "dentist",
-            "rheumatologist",
-            "nephrologist",
-            "endocrinologist",
-            "neurosurgeon",
-            "oncologist"
-        ]
+        # Only publish specialty pages that currently have >= 1 verified doctor (prevents thin/empty crawl waste)
+        active_specialties = []
+        seen_specs = set()
+        for doc, _user in rows:
+            for slug in _specialty_slugs_for_doctor(doc.specialty or ""):
+                if slug not in seen_specs:
+                    seen_specs.add(slug)
+                    active_specialties.append(slug)
 
         xml_lines = [
             '<?xml version="1.0" encoding="UTF-8"?>',
@@ -570,10 +725,10 @@ async def dynamic_sitemap():
             '    <priority>0.8</priority>',
             '  </url>',
             '',
-            '  <!-- Dedicated Specialty Landing Pages (High-Intent SEO Ranking) -->'
+            '  <!-- Populated Specialty Landing Pages -->'
         ]
 
-        for s in specialties:
+        for s in active_specialties:
             xml_lines.extend([
                 '  <url>',
                 f'    <loc>https://dikhancare.io/doctors/{s}</loc>',
@@ -595,21 +750,8 @@ async def dynamic_sitemap():
             doc_spec = escape(str(doc.specialty or "Specialist"))
             lastmod = doc.updated_at.strftime("%Y-%m-%d") if doc.updated_at else today_str
             img_url = f"https://dikhancare.io{doc.profile_image}" if doc.profile_image and doc.profile_image.startswith("/") else (doc.profile_image or "https://dikhancare.io/icon-512.png")
+            doc_slug = _doctor_slug(doc_raw_name, doc_id)
 
-            # Determine SEO clean slug
-            name_lower = doc_raw_name.lower()
-            if "waqar" in name_lower or "gandapur" in name_lower:
-                doc_slug = "dr-waqar-khan-gandapur"
-            elif "naveed" in name_lower:
-                doc_slug = "dr-naveed-khan"
-            elif "ali" in name_lower and ("raza" in name_lower or "surgeon" in name_lower):
-                doc_slug = "dr-ali-raza"
-            else:
-                import re as _re
-                clean_n = _re.sub(r'[^a-z0-9]+', '-', _re.sub(r'^(dr\.?|surgeon)\s+', '', name_lower, flags=_re.I)).strip('-')
-                doc_slug = f"dr-{clean_n}" if clean_n else doc_id
-
-            # Clean permalink profile URL (Highest SEO Priority)
             xml_lines.extend([
                 '  <url>',
                 f'    <loc>https://dikhancare.io/doctor/{doc_slug}</loc>',
@@ -774,10 +916,63 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
         # Fallback to GitHub release (assistant flavor)
         return RedirectResponse(url="https://github.com/916subhan-source/D.-I.-Khan-Care/releases/latest/download/app-assistant-release.apk", status_code=302)
 
+    def _inject_seo_page(
+        html_doc: str,
+        title: str,
+        desc: str,
+        keywords: str,
+        canonical_url: str,
+        robots: str = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        ssr_inner_html: str | None = None,
+    ) -> str:
+        from xml.sax.saxutils import escape as _xml_esc
+
+        t_esc = _xml_esc(title, {'"': '&quot;'})
+        d_esc = _xml_esc(desc, {'"': '&quot;'})
+        k_esc = _xml_esc(keywords, {'"': '&quot;'})
+        u_esc = _xml_esc(canonical_url, {'"': '&quot;'})
+        r_esc = _xml_esc(robots, {'"': '&quot;'})
+
+        flags = _re_module.IGNORECASE | _re_module.DOTALL
+        html_doc = _re_module.sub(r'<title>.*?</title>', lambda _m: f'<title>{t_esc}</title>', html_doc, flags=flags)
+        html_doc = _re_module.sub(r'<meta\s+name=["\']?title["\']?\s+content=["\'].*?["\']', lambda _m: f'<meta name="title" content="{t_esc}"', html_doc, flags=flags)
+        html_doc = _re_module.sub(r'<meta\s+property=["\']?og:title["\']?\s+content=["\'].*?["\']', lambda _m: f'<meta property="og:title" content="{t_esc}"', html_doc, flags=flags)
+        html_doc = _re_module.sub(r'<meta\s+name=["\']?twitter:title["\']?\s+content=["\'].*?["\']', lambda _m: f'<meta name="twitter:title" content="{t_esc}"', html_doc, flags=flags)
+        html_doc = _re_module.sub(r'<meta\s+name=["\']?description["\']?\s+content=["\'].*?["\']', lambda _m: f'<meta name="description" content="{d_esc}"', html_doc, flags=flags)
+        html_doc = _re_module.sub(r'<meta\s+property=["\']?og:description["\']?\s+content=["\'].*?["\']', lambda _m: f'<meta property="og:description" content="{d_esc}"', html_doc, flags=flags)
+        html_doc = _re_module.sub(r'<meta\s+name=["\']?twitter:description["\']?\s+content=["\'].*?["\']', lambda _m: f'<meta name="twitter:description" content="{d_esc}"', html_doc, flags=flags)
+        html_doc = _re_module.sub(r'<meta\s+name=["\']?keywords["\']?\s+content=["\'].*?["\']', lambda _m: f'<meta name="keywords" content="{k_esc}"', html_doc, flags=flags)
+        html_doc = _re_module.sub(r'<meta\s+name=["\']?robots["\']?\s+content=["\'].*?["\']', lambda _m: f'<meta name="robots" content="{r_esc}"', html_doc, flags=flags)
+        html_doc = _re_module.sub(r'<link\s+rel=["\']?canonical["\']?\s+href=["\'].*?["\']', lambda _m: f'<link rel="canonical" href="{u_esc}"', html_doc, flags=flags)
+        html_doc = _re_module.sub(r'<meta\s+property=["\']?og:url["\']?\s+content=["\'].*?["\']', lambda _m: f'<meta property="og:url" content="{u_esc}"', html_doc, flags=flags)
+        html_doc = _re_module.sub(r'<meta\s+name=["\']?twitter:url["\']?\s+content=["\'].*?["\']', lambda _m: f'<meta name="twitter:url" content="{u_esc}"', html_doc, flags=flags)
+
+        if ssr_inner_html is not None:
+            ssr_block = (
+                '<div id="ssr-seo-content" '
+                'style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;">'
+                f'{ssr_inner_html}</div>'
+            )
+            html_doc = _re_module.sub(
+                r'<!--\s*SSR_SEO_START\s*-->.*?<!--\s*SSR_SEO_END\s*-->',
+                lambda _m: f'<!-- SSR_SEO_START -->\n  {ssr_block}\n  <!-- SSR_SEO_END -->',
+                html_doc,
+                flags=flags,
+            )
+        return html_doc
+
     @app.api_route("/{full_path:path}", methods=["GET", "HEAD"])
     async def serve_spa(request: Request, full_path: str):
         if full_path.startswith("api/") or full_path.startswith("docs") or full_path.startswith("redoc") or full_path.startswith("openapi.json"):
             return JSONResponse(status_code=404, content={"detail": "Not found"})
+
+        # Enforce apex canonical domain (301 www.dikhancare.io -> dikhancare.io)
+        host_header = (request.headers.get("host") or "").split(":")[0].lower()
+        query_suffix = f"?{request.url.query}" if request.url.query else ""
+        if host_header == "www.dikhancare.io":
+            clean_path = full_path.lstrip("/")
+            return RedirectResponse(url=f"https://dikhancare.io/{clean_path}{query_suffix}", status_code=301)
+
         candidate_file = os.path.join(frontend_dist, full_path)
         if full_path and os.path.isfile(candidate_file):
             if candidate_file.endswith(".webp"):
@@ -787,6 +982,10 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
             elif candidate_file.endswith((".js", ".css")):
                 return FileResponse(candidate_file, headers={"Cache-Control": "public, max-age=31536000, immutable"})
             return FileResponse(candidate_file)
+
+        # Strip duplicate trailing slash URLs (except root '/')
+        if full_path.endswith("/") and full_path != "/":
+            return RedirectResponse(url=f"https://dikhancare.io/{full_path.rstrip('/')}{query_suffix}", status_code=301)
 
         index_file = os.path.join(frontend_dist, "index.html")
         if not os.path.exists(index_file):
@@ -798,178 +997,236 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
 
             normalized_path = full_path.strip("/").lower()
 
-            # Permanent 301 Canonical Redirect for legacy query parameter doctor URLs (/doctors?doctor=52f87cb0... -> /doctor/dr-ali-raza)
-            doc_param = request.query_params.get("doctor") or request.query_params.get("doc_id")
-            if (normalized_path == "doctors" or normalized_path == "") and doc_param:
-                doc_param_lower = doc_param.lower()
-                if "52f87cb0" in doc_param_lower or "raza" in doc_param_lower:
-                    return RedirectResponse(url="https://dikhancare.io/doctor/dr-ali-raza", status_code=301)
-                elif "e3858a27" in doc_param_lower or "waqar" in doc_param_lower:
-                    return RedirectResponse(url="https://dikhancare.io/doctor/dr-waqar-khan-gandapur", status_code=301)
-                elif "a22da1cd" in doc_param_lower or "naveed" in doc_param_lower:
-                    return RedirectResponse(url="https://dikhancare.io/doctor/dr-naveed-khan", status_code=301)
+            async def _fetch_verified_doctors():
+                from app.core.database import AsyncSessionLocal
+                from app.models import Doctor, User
+                from sqlalchemy import select
+                async with AsyncSessionLocal() as session:
+                    stmt = (
+                        select(Doctor, User)
+                        .join(User, Doctor.user_id == User.id)
+                        .where(Doctor.verification_status == "verified")
+                        .order_by(Doctor.is_spotlight.desc(), Doctor.created_at.desc())
+                    )
+                    return (await session.execute(stmt)).all()
 
-            # Permanent 301 Canonical Redirect for duplicate pediatric specialty URL
+            # Legacy query parameter doctor URLs -> 301 canonical doctor permalink
+            doc_param = request.query_params.get("doctor") or request.query_params.get("doc_id")
+            if normalized_path in ("", "doctors") and doc_param:
+                doc_param_lower = doc_param.lower().strip()
+                rows = await _fetch_verified_doctors()
+                for doc, user in rows:
+                    c_slug = _doctor_slug(str(user.full_name or ""), str(doc.id))
+                    if str(doc.id).lower() == doc_param_lower or doc_param_lower in str(user.full_name or "").lower() or doc_param_lower == c_slug:
+                        return RedirectResponse(url=f"https://dikhancare.io/doctor/{c_slug}", status_code=301)
+
+            # Duplicate specialty aliases -> 301 redirect to canonical /doctors/{slug}
             if normalized_path in ("doctors/pediatrician", "specialty/pediatrician", "doctors/pediatrics", "specialty/pediatrics"):
                 return RedirectResponse(url="https://dikhancare.io/doctors/child-specialist", status_code=301)
+            if normalized_path in ("doctors/gynaecologist", "specialty/gynaecologist", "speciality/gynaecologist"):
+                return RedirectResponse(url="https://dikhancare.io/doctors/gynecologist", status_code=301)
+            if normalized_path.startswith("specialty/") or normalized_path.startswith("speciality/"):
+                spec_tail = normalized_path.split("/", 1)[1]
+                return RedirectResponse(url=f"https://dikhancare.io/doctors/{spec_tail}", status_code=301)
+            if normalized_path in _SPECIALTY_META:
+                return RedirectResponse(url=f"https://dikhancare.io/doctors/{normalized_path}", status_code=301)
 
-            # Dedicated Canonical SEO injection for Child Specialist in D.I. Khan
-            if normalized_path in ("doctors/child-specialist", "specialty/child-specialist"):
-                spec_title = "Best Child Specialist &amp; Pediatrician in Dera Ismail Khan — Book Online | D.I. Khan Care"
-                spec_desc = "Book online appointment with top PMDC-verified Child Specialists and Pediatricians in D.I. Khan. Newborn intensive care, infant immunization, vaccination, and pediatric clinics opposite DHQ Hospital."
-                spec_keywords = "child specialist in di khan, pediatrician in dera ismail khan, bacho ka doctor di khan, child clinic di khan, infant care specialist dera ismail khan, pmdc verified child doctor opposite dhq hospital di khan"
-                spec_url = "https://dikhancare.io/doctors/child-specialist"
-                html = _re_module.sub(r'<title>.*?</title>', f'<title>{spec_title}</title>', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta name="description" content=".*?"', f'<meta name="description" content="{spec_desc}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta name="keywords" content=".*?"', f'<meta name="keywords" content="{spec_keywords}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<link rel="canonical" href=".*?"', f'<link rel="canonical" href="{spec_url}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta property="og:title" content=".*?"', f'<meta property="og:title" content="{spec_title}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta property="og:description" content=".*?"', f'<meta property="og:description" content="{spec_desc}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta property="og:url" content=".*?"', f'<meta property="og:url" content="{spec_url}"', html, flags=_re_module.IGNORECASE)
+            # Staff portals & internal routes -> never index or treat as duplicates of '/'
+            if normalized_path in ("admin", "doctor", "doctor-portal", "doctor-login", "assistant") or normalized_path.startswith(("admin/", "assistant/")):
+                html = _inject_seo_page(
+                    html,
+                    title="Staff Portal — D.I. Khan Care",
+                    desc="Clinic portal for verified doctors and reception assistants at D.I. Khan Care.",
+                    keywords="d.i. khan care staff portal",
+                    canonical_url=f"https://dikhancare.io/{normalized_path}",
+                    robots="noindex, nofollow",
+                    ssr_inner_html="<main><h1>D.I. Khan Care Clinic Staff Portal</h1></main>",
+                )
+                return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate", "X-Robots-Tag": "noindex, nofollow"})
+
+            # Root Home '/'
+            if normalized_path == "":
                 return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
 
-            # Dynamic SEO Title and Metadata injection for Doctor Profiles & Specialties & Core Pages
-            if normalized_path == "track" or normalized_path.startswith("track"):
-                track_title = "D.I. Khan Care — Track Doctor Appointment &amp; Live Queue Token"
-                track_desc = "Track your live doctor appointment queue token in D.I. Khan in real-time. Enter your slip number or mobile number to see current calling token, waiting time, and clinic status."
-                track_keywords = "d.i. khan care track appointment, track doctor token di khan, live queue tracking di khan, slip number tracking dikhan care, live token di khan care, check appointment status di khan"
-                track_url = "https://dikhancare.io/track"
-                html = _re_module.sub(r'<title>.*?</title>', f'<title>{track_title}</title>', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta name="description" content=".*?"', f'<meta name="description" content="{track_desc}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta name="keywords" content=".*?"', f'<meta name="keywords" content="{track_keywords}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<link rel="canonical" href=".*?"', f'<link rel="canonical" href="{track_url}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta property="og:title" content=".*?"', f'<meta property="og:title" content="{track_title}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta property="og:description" content=".*?"', f'<meta property="og:description" content="{track_desc}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta property="og:url" content=".*?"', f'<meta property="og:url" content="{track_url}"', html, flags=_re_module.IGNORECASE)
-            elif normalized_path == "loyalty" or normalized_path.startswith("loyalty"):
-                loyalty_title = "VIP Healthcare Loyalty Card &amp; Discounts — D.I. Khan Care"
-                loyalty_desc = "Get 10% instant discount on doctor consultations and exclusive benefits with D.I. Khan Care VIP Healthcare Loyalty Card across partner clinics in Dera Ismail Khan."
-                loyalty_keywords = "vip health card di khan, doctor discount card dera ismail khan, clinic loyalty card di khan, medical discounts di khan"
-                loyalty_url = "https://dikhancare.io/loyalty"
-                html = _re_module.sub(r'<title>.*?</title>', f'<title>{loyalty_title}</title>', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta name="description" content=".*?"', f'<meta name="description" content="{loyalty_desc}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta name="keywords" content=".*?"', f'<meta name="keywords" content="{loyalty_keywords}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<link rel="canonical" href=".*?"', f'<link rel="canonical" href="{loyalty_url}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta property="og:title" content=".*?"', f'<meta property="og:title" content="{loyalty_title}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta property="og:description" content=".*?"', f'<meta property="og:description" content="{loyalty_desc}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta property="og:url" content=".*?"', f'<meta property="og:url" content="{loyalty_url}"', html, flags=_re_module.IGNORECASE)
-            elif normalized_path in ("join-doctor", "join", "doctor-join"):
-                join_title = "Join As Doctor or Clinic Partner — D.I. Khan Care"
-                join_desc = "Partner with D.I. Khan Care to digitize your clinic, manage patient queue tokens, and offer PMDC-verified online bookings in Dera Ismail Khan."
-                join_keywords = "doctor join di khan care, clinic registration di khan, hospital software di khan, pmdc doctor registration dera ismail khan"
-                join_url = "https://dikhancare.io/join-doctor"
-                html = _re_module.sub(r'<title>.*?</title>', f'<title>{join_title}</title>', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta name="description" content=".*?"', f'<meta name="description" content="{join_desc}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta name="keywords" content=".*?"', f'<meta name="keywords" content="{join_keywords}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<link rel="canonical" href=".*?"', f'<link rel="canonical" href="{join_url}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta property="og:title" content=".*?"', f'<meta property="og:title" content="{join_title}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta property="og:description" content=".*?"', f'<meta property="og:description" content="{join_desc}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta property="og:url" content=".*?"', f'<meta property="og:url" content="{join_url}"', html, flags=_re_module.IGNORECASE)
-            elif "waqar" in normalized_path or "gandapur" in normalized_path or "e3858a27" in normalized_path:
-                doc_title = "Dr. Waqar Khan Gandapur — Laparoscopic Surgeon D.I. Khan"
-                doc_desc = "Book online appointment with Dr. Waqar Khan Gandapur (MBBS, MCPS, FCPS Surgery), Consultant General & Laparoscopic Surgeon at RK Surgical & Aesthetic Clinic, Opposite DHQ Hospital, D.I. Khan. Fee: Rs. 1,000."
-                doc_keywords = "dr waqar khan gandapur, dr waqar gandapur, doctor waqar khan gandapur appointment in dikhan, dr waqar surgeon di khan, laparoscopic surgeon in d i khan, pitta operation di khan, gallbladder surgery dera ismail khan, hernia surgery di khan, appendix specialist di khan, rk surgical clinic opposite dhq hospital, pmdc verified surgeon di khan"
-                doc_url = "https://dikhancare.io/doctor/dr-waqar-khan-gandapur"
-                html = _re_module.sub(r'<title>.*?</title>', f'<title>{doc_title}</title>', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta name="title" content=".*?"', f'<meta name="title" content="{doc_title}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta property="og:title" content=".*?"', f'<meta property="og:title" content="{doc_title}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta name="twitter:title" content=".*?"', f'<meta name="twitter:title" content="{doc_title}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta name="description" content=".*?"', f'<meta name="description" content="{doc_desc}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta property="og:description" content=".*?"', f'<meta property="og:description" content="{doc_desc}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta name="keywords" content=".*?"', f'<meta name="keywords" content="{doc_keywords}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<link rel="canonical" href=".*?"', f'<link rel="canonical" href="{doc_url}"', html, flags=_re_module.IGNORECASE)
-            elif "naveed" in normalized_path or "a22da1cd" in normalized_path:
-                doc_title = "Dr. Naveed Khan — Plastic & Aesthetic Surgeon D.I. Khan"
-                doc_desc = "Book online appointment with Dr. Naveed Khan (MBBS, MCPS, FCPS Plastic Surgery) at RK Surgical & Aesthetic Clinic, Opposite DHQ Hospital, D.I. Khan. Fee: Rs. 1,500."
-                doc_keywords = "dr naveed khan, dr naveed khan plastic surgeon, plastic surgeon in dera ismail khan, aesthetic surgeon di khan, hair transplant in dera ismail khan, fue hair transplant di khan, cosmetic surgeon di khan, rk aesthetic clinic di khan, skin specialist opposite dhq hospital"
-                doc_url = "https://dikhancare.io/doctor/dr-naveed-khan"
-                html = _re_module.sub(r'<title>.*?</title>', f'<title>{doc_title}</title>', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta name="title" content=".*?"', f'<meta name="title" content="{doc_title}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta property="og:title" content=".*?"', f'<meta property="og:title" content="{doc_title}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta name="twitter:title" content=".*?"', f'<meta name="twitter:title" content="{doc_title}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta name="description" content=".*?"', f'<meta name="description" content="{doc_desc}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta property="og:description" content=".*?"', f'<meta property="og:description" content="{doc_desc}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta name="keywords" content=".*?"', f'<meta name="keywords" content="{doc_keywords}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<link rel="canonical" href=".*?"', f'<link rel="canonical" href="{doc_url}"', html, flags=_re_module.IGNORECASE)
-            elif ("ali" in normalized_path and "raza" in normalized_path) or "52f87cb0" in normalized_path:
-                doc_title = "Surgeon Dr. Ali Raza — General & Laparoscopic Surgeon (DHQ Registrar) D.I. Khan"
-                doc_desc = "Book online appointment with Surgeon Dr. Ali Raza (MBBS, MCPS, FCPS Surgery), Registrar Surgery DHQ Hospital at Al-Shifa (Ali) Hospital, Opposite DHQ Hospital, D.I. Khan. Specialist in gallbladder surgery (pitta operation), laparoscopic cholecystectomy, hernia & appendix. Fee: Rs. 1,000."
-                doc_keywords = "surgeon dr ali raza, dr ali raza, dr ali raza appointment in dikhan, pita ke operation ka doctor in dikhan, pitta stone doctor dikhan, gallbladder operation dera ismail khan, laparoscopic surgeon di khan, pitta ke operation ka doctor dera ismail khan, dr ali raza dhq hospital, dr ali raza surgery registrar, dr ali raza al shifa hospital, ali hospital di khan doctor ali raza, general surgeon dera ismail khan, dhq hospital registrar clinic"
-                doc_url = "https://dikhancare.io/doctor/dr-ali-raza"
-                html = _re_module.sub(r'<title>.*?</title>', f'<title>{doc_title}</title>', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta name="title" content=".*?"', f'<meta name="title" content="{doc_title}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta property="og:title" content=".*?"', f'<meta property="og:title" content="{doc_title}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta name="twitter:title" content=".*?"', f'<meta name="twitter:title" content="{doc_title}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta name="description" content=".*?"', f'<meta name="description" content="{doc_desc}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta property="og:description" content=".*?"', f'<meta property="og:description" content="{doc_desc}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta name="keywords" content=".*?"', f'<meta name="keywords" content="{doc_keywords}"', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<link rel="canonical" href=".*?"', f'<link rel="canonical" href="{doc_url}"', html, flags=_re_module.IGNORECASE)
-            KNOWN_SPECIALTY_SLUGS = {
-                "cardiologist", "dermatologist", "child-specialist", "pediatrician", "general-physician",
-                "medical-specialist", "orthopedic-surgeon", "rheumatologist", "gynecologist", "gynaecologist", "urologist",
-                "neurologist", "gastroenterologist", "pulmonologist", "ent-specialist",
-                "eye-specialist", "general-surgeon", "laparoscopic-surgeon", "plastic-surgeon",
-                "psychiatrist", "dentist", "nephrologist", "endocrinologist", "neurosurgeon",
-                "oncologist", "pathologist", "radiologist"
-            }
-            if normalized_path.startswith("doctors/") or normalized_path.startswith("specialty/") or normalized_path.startswith("speciality/") or normalized_path in KNOWN_SPECIALTY_SLUGS:
-                spec_raw = normalized_path.split("/")[-1].lower()
-                spec_slug = spec_raw.replace("-", " ").title()
+            # Public Directory '/doctors'
+            if normalized_path == "doctors":
+                from xml.sax.saxutils import escape as _xml_esc
+                rows = await _fetch_verified_doctors()
+                items_html = "".join(
+                    f'<li><article><h3><a href="/doctor/{_doctor_slug(str(u.full_name or ""), str(d.id))}">'
+                    f'{_xml_esc(str(u.full_name or "Doctor"))} — {_xml_esc(str(d.specialty or "Specialist"))}'
+                    f'</a></h3><p>{_xml_esc(str(d.clinic_address or "D.I. Khan"))} &bull; Fee Rs. {int(float(d.fee_clinic or 1000))}</p></article></li>'
+                    for d, u in rows
+                )
+                ssr_body = (
+                    "<main><h1>PMDC-Verified Specialist Doctors in Dera Ismail Khan</h1>"
+                    "<p>Browse all PMDC-verified doctors, clinics, consultation fees, and live token schedules in D.I. Khan.</p>"
+                    f"<ul>{items_html}</ul></main>"
+                )
+                html = _inject_seo_page(
+                    html,
+                    title="Find PMDC Verified Doctors in D.I. Khan — Full Doctor List | D.I. Khan Care",
+                    desc="Browse all PMDC-verified specialist doctors in Dera Ismail Khan. Compare consultation fees, clinic addresses opposite DHQ Hospital, and book instant digital tokens.",
+                    keywords="doctors in dera ismail khan, pmdc verified doctors di khan, d.i khan doctor list, book doctor appointment di khan",
+                    canonical_url="https://dikhancare.io/doctors",
+                    ssr_inner_html=ssr_body,
+                )
+                return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
 
-                spec_descriptions = {
-                    "dermatologist": "Book online appointment with top PMDC-verified Skin Specialists & Dermatologists in D.I. Khan. Acne treatments, skin allergy, laser therapy, eczema, and skin clinics opposite DHQ Hospital.",
-                    "general-physician": "Consult top PMDC-verified General Physicians and Internal Medicine Specialists in Dera Ismail Khan. Comprehensive care for diabetes, blood pressure, fever, and chronic adult illnesses.",
-                    "medical-specialist": "Consult top PMDC-verified Medical Specialists (FCPS Medicine / Internal Medicine) in Dera Ismail Khan. Expert care for diabetes, hypertension, fever, thyroid, and chronic adult medical conditions.",
-                    "orthopedic-surgeon": "Find verified Orthopedic Surgeons in D.I. Khan. Expert care for bone fractures, joint pain, arthritis, knee replacement, spine disorders, and orthopedic trauma.",
-                    "rheumatologist": "Top PMDC-verified Rheumatologists in D.I. Khan. Specialized diagnosis and relief for rheumatoid arthritis, joint inflammation, gout, lupus, and chronic autoimmune musculoskeletal pain.",
-                    "cardiologist": "Find & book top PMDC-verified Cardiologists and Heart Specialists in Dera Ismail Khan. ECG, 2D Echocardiography (Echo), ETT, blood pressure control, angina, cardiac care opposite DHQ Hospital. Instant queue tokens & clinic timings.",
-                    "gynecologist": "Consult PMDC-verified Gynecologists in D.I. Khan. Expert maternal checkups, pregnancy care, normal delivery, infertility treatment, and female health clinics.",
-                    "gynaecologist": "Consult PMDC-verified Gynecologists in D.I. Khan. Expert maternal checkups, pregnancy care, normal delivery, infertility treatment, and female health clinics.",
-                    "urologist": "Consult verified Urologists in D.I. Khan. Laser kidney stone removal, prostate treatment, urinary tract surgery, and male health specialists.",
-                    "neurologist": "Book consultation with top Neurologists in D.I. Khan. Brain and nerve care, migraine relief, stroke management, epilepsy, and neuropathy specialists.",
-                    "gastroenterologist": "Consult PMDC-verified Gastroenterologists in D.I. Khan. Stomach, liver, hepatitis, endoscopy, GERD, and digestive health clinics.",
-                    "pulmonologist": "Find Chest Specialists & Pulmonologists in D.I. Khan. Asthma, chronic cough, COPD, chest infection, and respiratory disease clinics.",
-                    "ent-specialist": "Book appointment with verified ENT Specialists in D.I. Khan. Ear infection, throat pain, sinusitis, tonsils, and hearing evaluations.",
-                    "eye-specialist": "Consult Eye Specialists & Ophthalmologists in D.I. Khan. Cataract surgery, vision testing, glaucoma, and ocular disease clinics.",
-                    "child-specialist": "Consult verified Child Specialists & Pediatricians in D.I. Khan. Infant healthcare, vaccination, child OPD, nutrition, and pediatric clinics opposite DHQ Hospital.",
-                    "pediatrician": "Consult verified Child Specialists & Pediatricians in D.I. Khan. Infant healthcare, vaccination, child OPD, nutrition, and pediatric clinics opposite DHQ Hospital.",
-                    "general-surgeon": "Consult top PMDC-verified General Surgeons in D.I. Khan. Emergency, gallbladder, hernia, appendix, and elective surgical procedures.",
-                    "laparoscopic-surgeon": "Book appointments with top Laparoscopic Surgeons in D.I. Khan (Pitta operation / gallbladder stone removal, hernia, appendix, keyhole surgery).",
-                    "plastic-surgeon": "Consult Plastic, Aesthetic & Cosmetic Surgeons in D.I. Khan. Hair transplant (FUE), burn care, scar revision, and aesthetic surgery.",
-                    "dentist": "Consult top Dentists in Dera Ismail Khan. Teeth scaling, root canal, dental implants, braces, and oral healthcare clinics.",
-                    "psychiatrist": "Consult leading Psychiatrists and Mental Health Specialists in D.I. Khan. Anxiety, depression, sleep disorders, and counseling."
-                }
+            # Public Doctor Profile '/doctor/{slug}'
+            if normalized_path.startswith("doctor/"):
+                from xml.sax.saxutils import escape as _xml_esc
+                req_slug = normalized_path.split("/", 1)[1].strip("/")
+                rows = await _fetch_verified_doctors()
+                matched_pair = None
+                canonical_slug = None
+                for d, u in rows:
+                    c_slug = _doctor_slug(str(u.full_name or ""), str(d.id))
+                    if (
+                        req_slug == c_slug
+                        or req_slug == str(d.id).lower()
+                        or ("waqar" in req_slug and "waqar" in c_slug)
+                        or ("naveed" in req_slug and "naveed" in c_slug)
+                        or ("ali" in req_slug and "raza" in req_slug and "ali-raza" in c_slug)
+                        or ("ahtesham" in req_slug and "ahtesham" in c_slug)
+                        or ("faizullah" in req_slug and "faizullah" in c_slug)
+                    ):
+                        matched_pair = (d, u)
+                        canonical_slug = c_slug
+                        break
 
-                if spec_raw == "cardiologist":
-                    spec_title = "Best Cardiologist & Heart Specialist in Dera Ismail Khan — Book Online | D.I. Khan Care"
-                    spec_keywords = "cardiologist in dera ismail khan, heart specialist di khan, best cardiologist in dikhan, dr waqar khan gandapur cardiologist, prof dr amjad abrar cardiologist, dr muhammad shehram cardiologist, ecg echo ett di khan, blood pressure heart doctor dera ismail khan, dikhancare cardiologist"
-                elif spec_raw in ("child-specialist", "pediatrician"):
-                    spec_title = "Best Child Specialist & Pediatrician in Dera Ismail Khan — Book Online | D.I. Khan Care"
-                    spec_keywords = "child specialist in dera ismail khan, pediatrician di khan, bachon ka doctor di khan, child clinic opposite dhq hospital, dr naveed anjum child specialist, vaccination infant care di khan"
-                elif spec_raw in ("gynecologist", "gynaecologist"):
-                    spec_title = "Best Gynecologist & Maternity Specialist in Dera Ismail Khan — Book Online | D.I. Khan Care"
-                    spec_keywords = "gynecologist in dera ismail khan, lady doctor di khan, best gynecologist di khan, pregnancy specialist, normal delivery clinic, maternal care opposite dhq hospital"
-                elif spec_raw in ("laparoscopic-surgeon", "general-surgeon"):
-                    spec_title = f"Best {spec_slug} (Pitta & General Surgery) in Dera Ismail Khan | D.I. Khan Care"
-                    spec_keywords = f"{spec_slug.lower()} in dera ismail khan, pitta operation di khan, gallbladder surgery dera ismail khan, surgeon dr ali raza, laparoscopic cholecystectomy, hernia surgery di khan"
-                else:
-                    spec_title = f"Best {spec_slug} in Dera Ismail Khan — Book PMDC Verified Doctor | D.I. Khan Care"
-                    spec_keywords = f"{spec_slug.lower()} in dera ismail khan, best {spec_slug.lower()} in di khan, top {spec_slug.lower()} doctors opposite dhq hospital, {spec_slug.lower()} clinic timings, pmdc verified {spec_slug.lower()}"
+                if matched_pair and canonical_slug:
+                    if req_slug != canonical_slug:
+                        return RedirectResponse(url=f"https://dikhancare.io/doctor/{canonical_slug}", status_code=301)
+                    d, u = matched_pair
+                    name_s = str(u.full_name or "Specialist Doctor")
+                    spec_s = str(d.specialty or "Specialist")
+                    qual_s = str(d.qualification or "MBBS, PMDC Verified")
+                    addr_s = str(d.clinic_address or "Dera Ismail Khan")
+                    fee_val = int(float(d.fee_clinic or 1000))
+                    doc_url = f"https://dikhancare.io/doctor/{canonical_slug}"
+                    doc_title = f"{name_s} — {spec_s} in D.I. Khan | D.I. Khan Care"
+                    doc_desc = (
+                        f"Book online appointment with {name_s} ({qual_s}), {spec_s} at {addr_s}. "
+                        f"Consultation Fee: Rs. {fee_val:,}. Free digital token booking & live queue status."
+                    )
+                    doc_keywords = f"{name_s.lower()}, {spec_s.lower()} di khan, {name_s.lower()} appointment dera ismail khan, {addr_s.lower()}"
+                    ssr_body = (
+                        f"<main><article><h1>{_xml_esc(name_s)} — {_xml_esc(spec_s)}</h1>"
+                        f"<p><strong>Qualification:</strong> {_xml_esc(qual_s)}</p>"
+                        f"<p><strong>Clinic:</strong> {_xml_esc(addr_s)}</p>"
+                        f"<p><strong>Consultation Fee:</strong> Rs. {fee_val:,} (Pay cash at clinic reception)</p>"
+                        f'<p><a href="/doctors">Browse all doctors in D.I. Khan</a></p></article></main>'
+                    )
+                    html = _inject_seo_page(
+                        html,
+                        title=doc_title,
+                        desc=doc_desc,
+                        keywords=doc_keywords,
+                        canonical_url=doc_url,
+                        ssr_inner_html=ssr_body,
+                    )
+                    return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
 
-                spec_desc = spec_descriptions.get(spec_raw, f"Find and book online appointments with verified {spec_slug} doctors in Dera Ismail Khan. Daily clinic timings, instant queue tokens, pay cash on arrival.")
+                html = _inject_seo_page(
+                    html,
+                    title="Doctor Profile Not Found | D.I. Khan Care",
+                    desc="Browse verified specialist doctors in Dera Ismail Khan on D.I. Khan Care.",
+                    keywords="doctors di khan",
+                    canonical_url=f"https://dikhancare.io/doctor/{req_slug}",
+                    robots="noindex, follow",
+                    ssr_inner_html='<main><h1>Doctor Profile</h1><p><a href="/doctors">View all doctors in D.I. Khan</a></p></main>',
+                )
+                return HTMLResponse(content=html, status_code=404, headers={"Cache-Control": "no-cache, must-revalidate"})
+
+            # Track / Loyalty / Join-Doctor
+            if normalized_path == "track" or normalized_path.startswith("track/"):
+                html = _inject_seo_page(
+                    html,
+                    title="D.I. Khan Care — Track Doctor Appointment & Live Queue Token",
+                    desc="Track your live doctor appointment queue token in D.I. Khan in real-time. Enter your slip number or mobile number to see current calling token and waiting time.",
+                    keywords="d.i. khan care track appointment, track doctor token di khan, live queue tracking di khan",
+                    canonical_url="https://dikhancare.io/track",
+                    ssr_inner_html='<main><h1>Track Live Clinic Queue Token</h1><p>Check your appointment token slip and real-time calling order in D.I. Khan.</p></main>',
+                )
+                return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
+
+            if normalized_path == "loyalty" or normalized_path.startswith("loyalty/"):
+                html = _inject_seo_page(
+                    html,
+                    title="VIP Healthcare Loyalty Card & Discounts — D.I. Khan Care",
+                    desc="Get instant discounts on doctor consultations with D.I. Khan Care VIP Healthcare Loyalty Card across partner clinics in Dera Ismail Khan.",
+                    keywords="vip health card di khan, doctor discount card dera ismail khan, clinic loyalty card di khan",
+                    canonical_url="https://dikhancare.io/loyalty",
+                    ssr_inner_html='<main><h1>VIP Healthcare Loyalty Card</h1><p>Apply for partner clinic consultation discounts across D.I. Khan.</p></main>',
+                )
+                return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
+
+            if normalized_path in ("join-doctor", "join", "doctor-join"):
+                html = _inject_seo_page(
+                    html,
+                    title="Join As Doctor or Clinic Partner — D.I. Khan Care",
+                    desc="Partner with D.I. Khan Care to digitize your clinic, manage patient queue tokens, and offer PMDC-verified online bookings in Dera Ismail Khan.",
+                    keywords="doctor join di khan care, clinic registration di khan, pmdc doctor registration dera ismail khan",
+                    canonical_url="https://dikhancare.io/join-doctor",
+                    ssr_inner_html='<main><h1>Join D.I. Khan Care as a Doctor Partner</h1><p>Register your PMDC-verified clinic for online token scheduling.</p></main>',
+                )
+                return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
+
+            # Specialty Landing Pages '/doctors/{slug}'
+            if normalized_path.startswith("doctors/"):
+                from xml.sax.saxutils import escape as _xml_esc
+                spec_raw = normalized_path.split("/", 1)[1].strip("/")
+                spec_title_name = spec_raw.replace("-", " ").title()
+                meta = _SPECIALTY_META.get(spec_raw, {})
+                spec_title = meta.get("title", f"Best {spec_title_name} in Dera Ismail Khan — Book Online | D.I. Khan Care")
+                spec_desc = meta.get("desc", f"Find and book online appointments with verified {spec_title_name} doctors in Dera Ismail Khan.")
+                spec_keywords = meta.get("keywords", f"{spec_title_name.lower()} in dera ismail khan, best {spec_title_name.lower()} di khan")
                 spec_url = f"https://dikhancare.io/doctors/{spec_raw}"
 
-                html = _re_module.sub(r'<title>.*?</title>', f'<title>{spec_title}</title>', html, flags=_re_module.IGNORECASE)
-                html = _re_module.sub(r'<meta\s+name=["\']?description["\']?\s+content=["\'].*?["\']', f'<meta name="description" content="{spec_desc}"', html, flags=_re_module.IGNORECASE | _re_module.DOTALL)
-                html = _re_module.sub(r'<meta\s+property=["\']?og:description["\']?\s+content=["\'].*?["\']', f'<meta property="og:description" content="{spec_desc}"', html, flags=_re_module.IGNORECASE | _re_module.DOTALL)
-                html = _re_module.sub(r'<meta\s+name=["\']?twitter:description["\']?\s+content=["\'].*?["\']', f'<meta name="twitter:description" content="{spec_desc}"', html, flags=_re_module.IGNORECASE | _re_module.DOTALL)
-                html = _re_module.sub(r'<meta\s+name=["\']?keywords["\']?\s+content=["\'].*?["\']', f'<meta name="keywords" content="{spec_keywords}"', html, flags=_re_module.IGNORECASE | _re_module.DOTALL)
-                html = _re_module.sub(r'<meta\s+property=["\']?og:title["\']?\s+content=["\'].*?["\']', f'<meta property="og:title" content="{spec_title}"', html, flags=_re_module.IGNORECASE | _re_module.DOTALL)
-                html = _re_module.sub(r'<meta\s+name=["\']?twitter:title["\']?\s+content=["\'].*?["\']', f'<meta name="twitter:title" content="{spec_title}"', html, flags=_re_module.IGNORECASE | _re_module.DOTALL)
-                html = _re_module.sub(r'<link\s+rel=["\']?canonical["\']?\s+href=["\'].*?["\']', f'<link rel="canonical" href="{spec_url}"', html, flags=_re_module.IGNORECASE | _re_module.DOTALL)
-                html = _re_module.sub(r'<meta\s+property=["\']?og:url["\']?\s+content=["\'].*?["\']', f'<meta property="og:url" content="{spec_url}"', html, flags=_re_module.IGNORECASE | _re_module.DOTALL)
+                rows = await _fetch_verified_doctors()
+                matching_rows = [
+                    (d, u) for d, u in rows
+                    if spec_raw in _specialty_slugs_for_doctor(str(d.specialty or ""))
+                ]
+                if matching_rows:
+                    doc_links = "".join(
+                        f'<li><a href="/doctor/{_doctor_slug(str(u.full_name or ""), str(d.id))}">'
+                        f'{_xml_esc(str(u.full_name or ""))} — {_xml_esc(str(d.specialty or ""))}</a> '
+                        f'({_xml_esc(str(d.clinic_address or ""))}, Fee Rs. {int(float(d.fee_clinic or 1000))})</li>'
+                        for d, u in matching_rows
+                    )
+                    ssr_body = f"<main><h1>{_xml_esc(spec_title_name)} in Dera Ismail Khan</h1><p>{_xml_esc(spec_desc)}</p><ul>{doc_links}</ul></main>"
+                    robots_val = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+                else:
+                    ssr_body = (
+                        f"<main><h1>{_xml_esc(spec_title_name)} in Dera Ismail Khan</h1>"
+                        f'<p>{_xml_esc(spec_desc)}</p><p><a href="/doctors">Browse available specialists in D.I. Khan</a></p></main>'
+                    )
+                    robots_val = "noindex, follow"
 
-            return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
+                html = _inject_seo_page(
+                    html,
+                    title=spec_title,
+                    desc=spec_desc,
+                    keywords=spec_keywords,
+                    canonical_url=spec_url,
+                    robots=robots_val,
+                    ssr_inner_html=ssr_body,
+                )
+                return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
+
+            # Any unrecognized path -> noindex + self canonical (prevents false duplicate of '/')
+            html = _inject_seo_page(
+                html,
+                title="D.I. Khan Care — Healthcare Portal",
+                desc="Official PMDC-verified doctor appointment portal for Dera Ismail Khan.",
+                keywords="d.i. khan care",
+                canonical_url=f"https://dikhancare.io/{normalized_path}",
+                robots="noindex, follow",
+                ssr_inner_html='<main><h1>D.I. Khan Care</h1><p><a href="/">Return Home</a></p></main>',
+            )
+            return HTMLResponse(content=html, status_code=404, headers={"Cache-Control": "no-cache, must-revalidate"})
         except Exception:
             return FileResponse(index_file, headers={"Cache-Control": "no-cache, must-revalidate"})
 else:

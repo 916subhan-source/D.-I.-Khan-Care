@@ -18,243 +18,212 @@ class _TestBackendState {
   bool assistantApproved = false;
   String loginRoleToReturn = 'DOCTOR';
 
+  static http.Response _jsonResponse(Object body, [int statusCode = 200]) {
+    return http.Response(
+      jsonEncode(body),
+      statusCode,
+      headers: {'content-type': 'application/json; charset=utf-8'},
+    );
+  }
+
   ApiService createApi() {
     final mockClient = MockClient((request) async {
       final path = request.url.path;
 
       if (path.endsWith('/doctors')) {
-        return http.Response(
-          jsonEncode([
-            {
-              'id': 'doc-1',
-              'user_id': 'user-1',
-              'full_name': 'Dr. Waqar Khan Gandapur',
-              'specialty': 'General & Laparoscopic Surgeon',
-              'sub_region': 'Opposite DHQ Hospital',
-              'clinic_address': 'RK Surgical & Aesthetic Clinic, D.I. Khan',
-              'fee_clinic': 1000,
-              'shift': 'MORNING',
-              'morning_start': '09:00',
-              'morning_end': '15:00',
-              'evening_start': '16:00',
-              'evening_end': '21:00',
-              'is_spotlight': true,
-              'verification_status': 'verified',
-              'off_days': 'friday',
-              'experience_years': 5,
-              'next_available_slot': 'Today • 05:00 PM (4 slots left)',
-              'is_available_today': true,
-              'today_status': 'OPEN',
-              'upcoming_slots_count': 4,
-            }
-          ]),
-          200,
-        );
+        return _jsonResponse([
+          {
+            'id': 'doc-1',
+            'user_id': 'user-1',
+            'full_name': 'Dr. Waqar Khan Gandapur',
+            'specialty': 'General & Laparoscopic Surgeon',
+            'sub_region': 'Opposite DHQ Hospital',
+            'clinic_address': 'RK Surgical & Aesthetic Clinic, D.I. Khan',
+            'fee_clinic': 1000,
+            'shift': 'MORNING',
+            'morning_start': '09:00',
+            'morning_end': '15:00',
+            'evening_start': '16:00',
+            'evening_end': '21:00',
+            'is_spotlight': true,
+            'verification_status': 'verified',
+            'off_days': 'friday',
+            'experience_years': 5,
+            'next_available_slot': 'Today • 05:00 PM (4 slots left)',
+            'is_available_today': true,
+            'today_status': 'OPEN',
+            'upcoming_slots_count': 4,
+          }
+        ]);
       }
 
       if (path.endsWith('/doctors/doc-1/slots')) {
-        return http.Response(
-          jsonEncode([
-            {
-              'id': 'slot-1',
-              'doctor_id': 'doc-1',
-              'start_time': '2026-12-06T12:00:00+00:00',
-              'end_time': '2026-12-06T12:15:00+00:00',
-              'status': 'available',
-              'slot_date': '2026-12-06',
-              'slot_date_fmt': 'Sun, 06 Dec',
-              'start_time_fmt': '05:00 PM',
-              'end_time_fmt': '05:15 PM',
-            }
-          ]),
-          200,
-        );
+        return _jsonResponse([
+          {
+            'id': 'slot-1',
+            'doctor_id': 'doc-1',
+            'start_time': '2026-12-06T12:00:00+00:00',
+            'end_time': '2026-12-06T12:15:00+00:00',
+            'status': 'available',
+            'slot_date': '2026-12-06',
+            'slot_date_fmt': 'Sun, 06 Dec',
+            'start_time_fmt': '05:00 PM',
+            'end_time_fmt': '05:15 PM',
+          }
+        ]);
       }
 
       if (path.endsWith('/booking/request')) {
         lastBookingRequestBody =
             jsonDecode(request.body) as Map<String, dynamic>;
-        return http.Response(
-          jsonEncode({
-            'status': 'OTP_SENT',
-            'message': '6-digit verification code sent via WhatsApp.',
-          }),
-          200,
-        );
+        return _jsonResponse({
+          'status': 'OTP_SENT',
+          'message': '6-digit verification code sent via WhatsApp.',
+        });
       }
 
       if (path.endsWith('/booking/resend-otp')) {
         lastResendBody = jsonDecode(request.body) as Map<String, dynamic>;
         if (!lastResendBody!.containsKey('phone')) {
-          return http.Response(
-            jsonEncode({
+          return _jsonResponse(
+            {
               'detail': [
                 {'msg': 'Field required: phone'}
               ]
-            }),
+            },
             422,
           );
         }
-        return http.Response(
-          jsonEncode({'status': 'OTP_SENT', 'message': 'Code resent.'}),
-          200,
-        );
+        return _jsonResponse({'status': 'OTP_SENT', 'message': 'Code resent.'});
       }
 
       if (path.endsWith('/booking/verify')) {
-        return http.Response(
-          jsonEncode({
-            'status': 'SUCCESS',
-            'slip_number': 'DIK-SURG-20261206-003-8821',
-            'message': 'Appointment request submitted successfully.',
-          }),
-          200,
-        );
+        return _jsonResponse({
+          'status': 'SUCCESS',
+          'slip_number': 'DIK-SURG-20261206-003-8821',
+          'message': 'Appointment request submitted successfully.',
+        });
       }
 
       if (path.endsWith('/booking/track')) {
-        return http.Response(
-          jsonEncode({
-            'appointments': [
-              {
-                'id': 'appt-track-1',
-                'status': 'CONFIRMED',
-                'slip_number': 'DIK-SURG-20261206-003-8821',
-                'token_number': 3,
-                'patient_name': 'Ali Khan',
-                'patient_phone': '03001234567',
-                'doctor_name': 'Dr. Waqar Khan Gandapur',
-                'slot_date': 'Sun, 06 Dec',
-                'slot_time': '05:00 PM',
-                'payment_status': 'PENDING_CASH',
-                'fee_amount': 1000,
-              }
-            ]
-          }),
-          200,
-        );
+        return _jsonResponse({
+          'appointments': [
+            {
+              'id': 'appt-track-1',
+              'status': 'CONFIRMED',
+              'slip_number': 'DIK-SURG-20261206-003-8821',
+              'token_number': 3,
+              'patient_name': 'Ali Khan',
+              'patient_phone': '03001234567',
+              'doctor_name': 'Dr. Waqar Khan Gandapur',
+              'slot_date': 'Sun, 06 Dec',
+              'slot_time': '05:00 PM',
+              'payment_status': 'PENDING_CASH',
+              'fee_amount': 1000,
+            }
+          ]
+        });
       }
 
       if (path.endsWith('/booking/live-queue')) {
-        return http.Response(
-          jsonEncode({
-            'doctor': {
-              'name': 'Dr. Waqar Khan Gandapur',
-              'specialty': 'General & Laparoscopic Surgeon',
-            },
-            'now_serving': {'token_number': 2, 'patient_name': 'Bil***'},
-            'upcoming': [
-              {'token_number': 3, 'patient_name': 'Ali K.'}
-            ],
-            'stats': {'total': 5, 'completed': 1, 'waiting': 2},
-          }),
-          200,
-        );
+        return _jsonResponse({
+          'doctor': {
+            'name': 'Dr. Waqar Khan Gandapur',
+            'specialty': 'General & Laparoscopic Surgeon',
+          },
+          'now_serving': {'token_number': 2, 'patient_name': 'Bil***'},
+          'upcoming': [
+            {'token_number': 3, 'patient_name': 'Ali K.'}
+          ],
+          'stats': {'total': 5, 'completed': 1, 'waiting': 2},
+        });
       }
 
       if (path.endsWith('/auth/login')) {
-        return http.Response(
-          jsonEncode({
-            'access_token': 'jwt-test-token',
-            'user': {
-              'id': 'staff-1',
-              'full_name': loginRoleToReturn == 'DOCTOR'
-                  ? 'Dr. Waqar Khan Gandapur'
-                  : 'Hamza Desk',
-              'email': 'staff@dikhancare.io',
-              'role': loginRoleToReturn,
-            },
-          }),
-          200,
-        );
+        return _jsonResponse({
+          'access_token': 'jwt-test-token',
+          'user': {
+            'id': 'staff-1',
+            'full_name': loginRoleToReturn == 'DOCTOR'
+                ? 'Dr. Waqar Khan Gandapur'
+                : 'Hamza Desk',
+            'email': 'staff@dikhancare.io',
+            'role': loginRoleToReturn,
+          },
+        });
       }
 
       if (path.endsWith('/doctor/appointments')) {
-        return http.Response(
-          jsonEncode([
-            {
-              'id': 'doc-appt-1',
-              'patient_name': 'Sanaullah Khan',
-              'patient_phone': '03331234567',
-              'status': 'CONFIRMED',
-              'slip_number': 'DIK-SURG-20261206-007-1122',
-              'slot_date': 'Sun, 06 Dec',
-              'slot_time': '05:30 PM',
-              'fee_amount': 1000,
-              'payment_status': doctorMarkedPaid ? 'PAID' : 'PENDING_CASH',
-              'notes': doctorMarkedLate ? '[LATE_PUSHED_TO_END]' : '',
-            }
-          ]),
-          200,
-        );
+        return _jsonResponse([
+          {
+            'id': 'doc-appt-1',
+            'patient_name': 'Sanaullah Khan',
+            'patient_phone': '03331234567',
+            'status': 'CONFIRMED',
+            'slip_number': 'DIK-SURG-20261206-007-1122',
+            'slot_date': 'Sun, 06 Dec',
+            'slot_time': '05:30 PM',
+            'fee_amount': 1000,
+            'payment_status': doctorMarkedPaid ? 'PAID' : 'PENDING_CASH',
+            'notes': doctorMarkedLate ? '[LATE_PUSHED_TO_END]' : '',
+          }
+        ]);
       }
 
       if (path.endsWith('/doctor/analytics')) {
-        return http.Response(
-          jsonEncode({
-            'total_appointments': 10,
-            'confirmed_count': 4,
-            'pending_approval_count': 1,
-            'completed_appointments': 5,
-            'cancelled_count': 0,
-            'available_slots': 8,
-            'total_slots': 12,
-            'cash_collected_pkr': 15000,
-            'pending_cash_pkr': 3000,
-          }),
-          200,
-        );
+        return _jsonResponse({
+          'total_appointments': 10,
+          'confirmed_count': 4,
+          'pending_approval_count': 1,
+          'completed_appointments': 5,
+          'cancelled_count': 0,
+          'available_slots': 8,
+          'total_slots': 12,
+          'cash_collected_pkr': 15000,
+          'pending_cash_pkr': 3000,
+        });
       }
 
       if (path.endsWith('/assistant/queue')) {
-        return http.Response(
-          jsonEncode([
-            {
-              'id': 'asst-appt-1',
-              'patient_name': 'Tariq Mehmood',
-              'patient_phone': '03451234567',
-              'doctor_name': 'Dr. Waqar Khan Gandapur',
-              'status': assistantApproved
-                  ? 'CONFIRMED'
-                  : 'PENDING_ASSISTANT_APPROVAL',
-              'slip_number': 'DIK-SURG-20261206-004-9988',
-              'token_number': 4,
-              'slot_date': 'Sun, 06 Dec',
-              'slot_time': '05:15 PM',
-              'fee_amount': 1000,
-              'payment_status': 'PENDING_CASH',
-              'notes': '',
-            }
-          ]),
-          200,
-        );
+        return _jsonResponse([
+          {
+            'id': 'asst-appt-1',
+            'patient_name': 'Tariq Mehmood',
+            'patient_phone': '03451234567',
+            'doctor_name': 'Dr. Waqar Khan Gandapur',
+            'status': assistantApproved
+                ? 'CONFIRMED'
+                : 'PENDING_ASSISTANT_APPROVAL',
+            'slip_number': 'DIK-SURG-20261206-004-9988',
+            'token_number': 4,
+            'slot_date': 'Sun, 06 Dec',
+            'slot_time': '05:15 PM',
+            'fee_amount': 1000,
+            'payment_status': 'PENDING_CASH',
+            'notes': '',
+          }
+        ]);
       }
 
       if (path.endsWith('/assistant/my-doctors')) {
-        return http.Response(
-          jsonEncode([
-            {
-              'doctor_id': 'doc-1',
-              'doctor_name': 'Dr. Waqar Khan Gandapur',
-              'specialty': 'General & Laparoscopic Surgeon',
-              'clinic_address': 'RK Surgical & Aesthetic Clinic',
-              'fee_clinic': 1000,
-            }
-          ]),
-          200,
-        );
+        return _jsonResponse([
+          {
+            'doctor_id': 'doc-1',
+            'doctor_name': 'Dr. Waqar Khan Gandapur',
+            'specialty': 'General & Laparoscopic Surgeon',
+            'clinic_address': 'RK Surgical & Aesthetic Clinic',
+            'fee_clinic': 1000,
+          }
+        ]);
       }
 
       if (path.endsWith('/assistant/pos/book')) {
         lastPosBookBody = jsonDecode(request.body) as Map<String, dynamic>;
-        return http.Response(
-          jsonEncode({
-            'status': 'SUCCESS',
-            'slip_number': 'DIK-SURG-20261206-005-4455',
-            'token_number': 5,
-          }),
-          200,
-        );
+        return _jsonResponse({
+          'status': 'SUCCESS',
+          'slip_number': 'DIK-SURG-20261206-005-4455',
+          'token_number': 5,
+        });
       }
 
       if (path.contains('/appointments/')) {
@@ -263,10 +232,10 @@ class _TestBackendState {
         if (path.endsWith('/mark-late')) doctorMarkedLate = true;
         if (path.endsWith('/restore-calling-order')) doctorMarkedLate = false;
         if (path.endsWith('/approve')) assistantApproved = true;
-        return http.Response(jsonEncode({'status': 'SUCCESS'}), 200);
+        return _jsonResponse({'status': 'SUCCESS'});
       }
 
-      return http.Response('{}', 200);
+      return _jsonResponse({});
     });
     return ApiService(client: mockClient);
   }
@@ -297,6 +266,7 @@ void main() {
     expect(find.text('Dr. Waqar Khan Gandapur'), findsOneWidget);
 
     // Open booking sheet and submit OTP booking
+    await tester.ensureVisible(find.text('Book Token'));
     await tester.tap(find.text('Book Token'));
     await tester.pumpAndSettle();
     expect(find.text('05:00 PM'), findsOneWidget);

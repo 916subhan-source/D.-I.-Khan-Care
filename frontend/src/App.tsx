@@ -880,7 +880,7 @@ function StaffLoginSplitView({
 
 const KNOWN_SPECIALTY_SLUGS = [
   'cardiologist', 'dermatologist', 'child-specialist', 'pediatrician', 'general-physician',
-  'orthopedic-surgeon', 'rheumatologist', 'gynecologist', 'gynaecologist', 'urologist',
+  'medical-specialist', 'orthopedic-surgeon', 'rheumatologist', 'gynecologist', 'gynaecologist', 'urologist',
   'neurologist', 'gastroenterologist', 'pulmonologist', 'ent-specialist',
   'eye-specialist', 'general-surgeon', 'laparoscopic-surgeon', 'plastic-surgeon',
   'psychiatrist', 'dentist', 'nephrologist', 'endocrinologist', 'neurosurgeon',
@@ -3770,7 +3770,7 @@ function DoctorProfileModal({
             <div>
               <h3 className="text-base font-bold text-slate-900 mb-3">Top Specialties in D.I. Khan</h3>
               <div className="flex flex-wrap gap-2 text-xs">
-                {['Cardiologist', 'Orthopedic Surgeon', 'Child Specialist', 'General Surgeon', 'Laparoscopic Surgeon', 'Face and Skin Surgeon', 'General Physician', 'Dermatologist', 'Gynecologist', 'Pediatrician', 'ENT Specialist', 'Eye Specialist'].map((spec, i) => (
+                {['Cardiologist', 'Orthopedic Surgeon', 'Child Specialist', 'General Surgeon', 'Laparoscopic Surgeon', 'Face and Skin Surgeon', 'Medical Specialist', 'General Physician', 'Dermatologist', 'Gynecologist', 'Pediatrician', 'ENT Specialist', 'Eye Specialist'].map((spec, i) => (
                   <span key={i} className="px-3 py-1.5 bg-slate-100 hover:bg-teal-100 text-slate-700 hover:text-teal-900 rounded-xl border border-slate-200 font-medium cursor-pointer transition-colors">
                     {spec} in D.I. Khan
                   </span>
@@ -6966,6 +6966,7 @@ const parseSpecialtyFromUrl = (): string => {
       if (target.includes('gyn') || target.includes('preg') || target.includes('women')) return 'Gynaecologist';
       if (target.includes('child') || target.includes('pediat') || target.includes('kid')) return 'Child Specialist';
       if (target.includes('cardio') || target.includes('heart')) return 'Cardiologist';
+      if (target.includes('medical specialist') || target.includes('medical-specialist')) return 'Medical Specialist';
       if (target.includes('physician') || target.includes('internal')) return 'General Physician';
       if (target.includes('ortho') || target.includes('bone') || target.includes('joint')) return 'Orthopedic Surgeon';
       if (target.includes('plastic') || target.includes('aesthetic') || target.includes('cosmetic')) return 'Face and Skin Surgeon';
@@ -7028,6 +7029,7 @@ const getSpecialtySlug = (spec: string): string => {
   if (s.includes('gyn')) return 'gynecologist';
   if (s.includes('child') || s.includes('pediat')) return 'child-specialist';
   if (s.includes('cardio') || s.includes('heart')) return 'cardiologist';
+  if (s.includes('medical specialist') || s.includes('internal medicine')) return 'medical-specialist';
   if (s.includes('physician')) return 'general-physician';
   if (s.includes('ortho')) return 'orthopedic-surgeon';
   if (s.includes('face') || s.includes('plastic') || s.includes('aesthetic')) return 'plastic-surgeon';
@@ -7507,6 +7509,7 @@ function PatientSection({
       (selectedSpecialty.toLowerCase().includes('face') && (doc.specialty.toLowerCase().includes('face') || doc.specialty.toLowerCase().includes('plastic') || doc.specialty.toLowerCase().includes('aesthetic') || doc.specialty.toLowerCase().includes('skin'))) ||
       (selectedSpecialty.toLowerCase().includes('plastic') && (doc.specialty.toLowerCase().includes('plastic') || doc.specialty.toLowerCase().includes('aesthetic') || doc.specialty.toLowerCase().includes('face'))) ||
       ((selectedSpecialty.toLowerCase().includes('gyn') || selectedSpecialty.toLowerCase().includes('women')) && (doc.specialty.toLowerCase().includes('gyn') || doc.specialty.toLowerCase().includes('obstetric'))) ||
+      (selectedSpecialty.toLowerCase().includes('medical specialist') && (doc.specialty.toLowerCase().includes('medical specialist') || doc.specialty.toLowerCase().includes('internal medicine'))) ||
       (selectedSpecialty.toLowerCase().includes('physician') && (doc.specialty.toLowerCase().includes('physician') || doc.specialty.toLowerCase().includes('medicine') || doc.specialty.toLowerCase().includes('general'))) ||
       (selectedSpecialty.toLowerCase().includes('rheuma') && (doc.specialty.toLowerCase().includes('rheuma') || doc.specialty.toLowerCase().includes('arthrit'))) ||
       (selectedSpecialty.toLowerCase().includes('derma') && (doc.specialty.toLowerCase().includes('derma') || doc.specialty.toLowerCase().includes('skin'))) ||
@@ -7861,6 +7864,7 @@ function PatientSection({
                       'Gynaecologist',
                       'Orthopedic Surgeon',
                       'General Physician',
+                      'Medical Specialist',
                       'Face and Skin Surgeon',
                       'Dermatologist',
                       'Urologist',
@@ -7997,6 +8001,7 @@ function PatientSection({
                 { name: 'Laparoscopic Surgeon', label: 'Laparoscopic Surgeon', emoji: '🔬' },
                 { name: 'Face and Skin Surgeon', label: 'Face and Skin Surgeon', emoji: '✨' },
                 { name: 'General Physician', label: 'General Physician', emoji: '🩺' },
+                { name: 'Medical Specialist', label: 'Medical Specialist', emoji: '🩺' },
                 { name: 'Dermatologist', label: 'Dermatologist', emoji: '🪞' },
                 { name: 'Gynaecologist', label: 'Gynaecologist', emoji: '🌸' },
                 { name: 'ENT Specialist', label: 'ENT Specialist', emoji: '👂' },
@@ -19931,6 +19936,7 @@ function AdminSection({ onSwitchRole }: { onSwitchRole?: (r: 'patient' | 'assist
                         <option value="Laparoscopic Surgeon">Laparoscopic Surgeon</option>
                         <option value="Face and Skin Surgeon">Face and Skin Surgeon</option>
                         <option value="General Physician">General Physician</option>
+                        <option value="Medical Specialist">Medical Specialist</option>
                         <option value="Gynecologist">Gynecologist</option>
                         <option value="Dermatologist">Dermatologist</option>
                         <option value="Pediatrician">Pediatrician</option>

@@ -156,6 +156,14 @@ async def lifespan(app: FastAPI):
                 text("UPDATE users SET email = :email, password_hash = :hash, plain_password = :plain WHERE role = 'ADMIN'"),
                 {"email": new_admin_email, "hash": new_admin_hash, "plain": new_admin_pw}
             )
+            await conn.execute(
+                text("""
+                    UPDATE doctors
+                    SET specialty = 'Medical Specialist'
+                    WHERE id = '6e382e2b-0e3b-46e4-a4d1-5a9d78313fc9'
+                      AND LOWER(TRIM(specialty)) = 'general physician'
+                """)
+            )
         except Exception:
             pass
     # Startup: Launch periodic 1-hour appointment reminder background runner
@@ -414,7 +422,7 @@ AVAILABLE SPECIALTIES ON THIS PORTAL:
 - Cardiologist (Dil, BP, Chest)
 - Pediatrician (Bachon ke Doctor)
 - Gynecologist (Khwateen ke Doctor)
-- General Physician (Bukhar, Sugar, Blood Pressure, Kamzori)
+- Medical Specialist / General Physician (Bukhar, Sugar, Blood Pressure, Kamzori, Internal Medicine)
 
 UNAVAILABLE SPECIALTIES (recommend DHQ Hospital for these):
 - ENT (Kaan Naak Gala)
@@ -516,6 +524,7 @@ async def dynamic_sitemap():
             "gynecologist",
             "orthopedic-surgeon",
             "general-physician",
+            "medical-specialist",
             "plastic-surgeon",
             "dermatologist",
             "urologist",
@@ -897,7 +906,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
                 html = _re_module.sub(r'<link rel="canonical" href=".*?"', f'<link rel="canonical" href="{doc_url}"', html, flags=_re_module.IGNORECASE)
             KNOWN_SPECIALTY_SLUGS = {
                 "cardiologist", "dermatologist", "child-specialist", "pediatrician", "general-physician",
-                "orthopedic-surgeon", "rheumatologist", "gynecologist", "gynaecologist", "urologist",
+                "medical-specialist", "orthopedic-surgeon", "rheumatologist", "gynecologist", "gynaecologist", "urologist",
                 "neurologist", "gastroenterologist", "pulmonologist", "ent-specialist",
                 "eye-specialist", "general-surgeon", "laparoscopic-surgeon", "plastic-surgeon",
                 "psychiatrist", "dentist", "nephrologist", "endocrinologist", "neurosurgeon",
@@ -910,6 +919,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
                 spec_descriptions = {
                     "dermatologist": "Book online appointment with top PMDC-verified Skin Specialists & Dermatologists in D.I. Khan. Acne treatments, skin allergy, laser therapy, eczema, and skin clinics opposite DHQ Hospital.",
                     "general-physician": "Consult top PMDC-verified General Physicians and Internal Medicine Specialists in Dera Ismail Khan. Comprehensive care for diabetes, blood pressure, fever, and chronic adult illnesses.",
+                    "medical-specialist": "Consult top PMDC-verified Medical Specialists (FCPS Medicine / Internal Medicine) in Dera Ismail Khan. Expert care for diabetes, hypertension, fever, thyroid, and chronic adult medical conditions.",
                     "orthopedic-surgeon": "Find verified Orthopedic Surgeons in D.I. Khan. Expert care for bone fractures, joint pain, arthritis, knee replacement, spine disorders, and orthopedic trauma.",
                     "rheumatologist": "Top PMDC-verified Rheumatologists in D.I. Khan. Specialized diagnosis and relief for rheumatoid arthritis, joint inflammation, gout, lupus, and chronic autoimmune musculoskeletal pain.",
                     "cardiologist": "Find & book top PMDC-verified Cardiologists and Heart Specialists in Dera Ismail Khan. ECG, 2D Echocardiography (Echo), ETT, blood pressure control, angina, cardiac care opposite DHQ Hospital. Instant queue tokens & clinic timings.",

@@ -27,6 +27,7 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
     'Child Specialist',
     'Dermatologist',
     'Plastic Surgeon',
+    'Medical Specialist',
   ];
 
   @override
@@ -78,6 +79,9 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
         return spec.contains('cardio');
       case 'dermatologist':
         return spec.contains('dermat') || spec.contains('skin');
+      case 'medical specialist':
+        return spec.contains('medical specialist') ||
+            spec.contains('internal medicine');
       default:
         return spec.contains(selectedFilter.toLowerCase());
     }

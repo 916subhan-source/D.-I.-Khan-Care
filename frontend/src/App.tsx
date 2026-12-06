@@ -8774,8 +8774,6 @@ function AssistantSection({ onSwitchRole }: { onSwitchRole?: (r: 'patient' | 'as
   // Patient Registration & Phone Lookup
   const [posPatientName, setPosPatientName] = useState<string>('');
   const [posPatientPhone, setPosPatientPhone] = useState<string>('');
-  const [posPatientEmail, setPosPatientEmail] = useState<string>('');
-  const [posNotes, setPosNotes] = useState<string>('');
   const [patientLookupResults, setPatientLookupResults] = useState<any[]>([]);
   const [patientLookupLoading, setPatientLookupLoading] = useState<boolean>(false);
 
@@ -9801,7 +9799,6 @@ function AssistantSection({ onSwitchRole }: { onSwitchRole?: (r: 'patient' | 'as
 
         setSelectedPosDate(targetDate);
         setSelectedPosSlot(newSlot);
-        setPosNotes(prev => prev ? prev : '🚨 EMERGENCY WALK-IN: Priority consultation');
         setActionMessage(`✓ Emergency Slot #${newSlot.daily_slot_number} (${newSlot.start_time_fmt}) generated for Walk-in Patient!`);
         setShowEmergencyModal(false);
         setTimeout(() => setActionMessage(''), 6000);
@@ -9877,17 +9874,15 @@ function AssistantSection({ onSwitchRole }: { onSwitchRole?: (r: 'patient' | 'as
       setPosSubmitting(true);
       setPosError('');
       const activeTok = token || localStorage.getItem('assistant_token') || '';
-      const cleanNotes = posNotes.trim();
       const finalNotes = selectedPosSlot.is_emergency
-        ? (cleanNotes ? (cleanNotes.includes('EMERGENCY') ? cleanNotes : `[EMERGENCY WALK-IN] ${cleanNotes}`) : '[EMERGENCY WALK-IN] Urgent walk-in consultation')
-        : (cleanNotes || undefined);
+        ? '[EMERGENCY WALK-IN] Urgent walk-in consultation'
+        : undefined;
 
       const payload = {
         doctor_id: selectedDoctorId,
         slot_id: selectedPosSlot.id,
         patient_name: posPatientName.trim(),
         patient_phone: posPatientPhone.trim(),
-        patient_email: posPatientEmail.trim() || undefined,
         notes: finalNotes,
         payment_status: posPaymentMode,
         fee_amount: posFee,
@@ -9916,8 +9911,6 @@ function AssistantSection({ onSwitchRole }: { onSwitchRole?: (r: 'patient' | 'as
 
       setPosPatientName('');
       setPosPatientPhone('');
-      setPosPatientEmail('');
-      setPosNotes('');
       setSelectedPosSlot(null);
       setPosCashTendered('');
       setPatientLookupResults([]);
@@ -13328,7 +13321,6 @@ function AssistantSection({ onSwitchRole }: { onSwitchRole?: (r: 'patient' | 'as
                                 onClick={() => {
                                   setPosPatientName(p.full_name);
                                   setPosPatientPhone(p.phone);
-                                  if (p.email) setPosPatientEmail(p.email);
                                   setPatientLookupResults([]);
                                 }}
                                 className="text-left px-2 py-1 rounded bg-white hover:bg-emerald-100 border border-emerald-200 font-semibold text-emerald-950 flex items-center justify-between transition-colors"
@@ -13340,34 +13332,6 @@ function AssistantSection({ onSwitchRole }: { onSwitchRole?: (r: 'patient' | 'as
                           </div>
                         </div>
                       )}
-                    </div>
-
-                    {/* Email / WhatsApp / Visit Notes */}
-                    <div className="grid grid-cols-1 gap-3">
-                      <div>
-                        <label className="text-[11px] font-semibold text-slate-600 block mb-1">
-                          Email (Optional)
-                        </label>
-                        <input
-                          type="email"
-                          value={posPatientEmail}
-                          onChange={e => setPosPatientEmail(e.target.value)}
-                          placeholder="patient@example.com"
-                          className="w-full px-3 py-1.5 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-[11px] font-semibold text-slate-600 block mb-1">
-                          Chief Complaint / Notes (Optional)
-                        </label>
-                        <input
-                          type="text"
-                          value={posNotes}
-                          onChange={e => setPosNotes(e.target.value)}
-                          placeholder="e.g. Blood pressure check / Walk-in consultation"
-                          className="w-full px-3 py-1.5 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                        />
-                      </div>
                     </div>
 
                     {/* Selected Slot Recap Banner */}

@@ -99,7 +99,7 @@ export const DownloadAppModal: React.FC<DownloadAppModalProps> = ({
             <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60 flex items-start gap-2.5 min-w-0">
               <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
               <div className="min-w-0">
-                <div className="text-xs font-bold text-slate-800 dark:text-slate-200 leading-snug">Instant Queue Token</div>
+                <div className="text-xs font-bold text-slate-800 dark:text-slate-200 leading-snug">Instant Queue Number</div>
                 <div className="text-[10px] text-slate-500 dark:text-slate-400">Live phone tracking</div>
               </div>
             </div>

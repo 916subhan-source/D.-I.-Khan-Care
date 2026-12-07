@@ -5781,7 +5781,7 @@ function DoctorProfileAndBookingView({
                           </div>
                           <div className="mt-1 text-[10px]">
                             <span className={`font-bold ${isSelected ? 'text-emerald-100' : 'text-clinic-600 dark:text-emerald-400'}`}>
-                              Token #{sIdx + 1}
+                              Queue #{sIdx + 1}
                             </span>
                           </div>
                         </button>
@@ -5854,7 +5854,7 @@ function DoctorProfileAndBookingView({
                     <div className="bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/80 rounded-xl p-2.5 text-[11px] text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
                       <span className="text-base shrink-0">📲</span>
                       <span>
-                        <strong>Instant WhatsApp Notification:</strong> Your digital token slip, confirmation, and live queue updates will be sent directly to your WhatsApp number.
+                        <strong>Instant WhatsApp Notification:</strong> Your appointment slip, confirmation, and live queue number updates will be sent directly to your WhatsApp number.
                       </span>
                     </div>
                   </div>
@@ -6179,7 +6179,7 @@ function DoctorProfileAndBookingView({
                   <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/80 rounded-xl p-2.5 text-[11px] text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
                     <span className="text-base shrink-0">📲</span>
                     <span>
-                      Digital token &amp; live queue updates sent to your WhatsApp: <strong>{confirmedSlip.patientPhone}</strong>
+                      Appointment slip &amp; live queue number updates sent to your WhatsApp: <strong>{confirmedSlip.patientPhone}</strong>
                     </span>
                   </div>
                 </div>
@@ -7706,7 +7706,7 @@ function PatientSection({
                 lang="ur"
                 className="font-urdu-hero text-xs sm:text-sm md:text-[14px] text-slate-600 dark:text-slate-300 mt-2 sm:mt-2.5 leading-[1.75] font-medium max-w-lg text-center mx-auto"
               >
-                کلینک میں طویل انتظار سے بچیں — مستند ڈاکٹر کا ڈیجیٹل ٹوکن حاصل کریں اور فیس کلینک پر ادا کریں۔
+                کلینک میں طویل انتظار سے بچیں — مستند ڈاکٹر کا آن لائن نمبر حاصل کریں اور فیس کلینک پر ادا کریں۔
               </p>
 
               {/* Unified Floating Smart Search Bar in Hero */}
@@ -7753,7 +7753,7 @@ function PatientSection({
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[10px] font-bold">✓</span>
-                  Instant Digital Token
+                  Instant Queue Number
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[10px] font-bold">✓</span>
@@ -8571,7 +8571,7 @@ function DoctorCard({ doctor, onBook, onProfile, index = 0 }: { doctor: DoctorDa
           }}
           className="py-2.5 pl-3 pr-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs sm:text-[13px] font-extrabold transition-[transform,background-color,box-shadow] duration-150 ease-out shadow-sm shadow-emerald-950/20 hover:shadow-md text-center flex items-center justify-center gap-1 cursor-pointer group/btn whitespace-nowrap active:scale-[0.96]"
         >
-          <span className="hidden sm:inline">Book Free Token</span><span className="sm:hidden">Book Token</span>
+          <span>Book Appointment</span>
           <span className="text-xs group-hover/btn:translate-x-0.5 transition-transform duration-150 font-bold">&rarr;</span>
         </button>
       </div>

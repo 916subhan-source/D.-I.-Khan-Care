@@ -62,7 +62,7 @@ export const Hero3DPass: React.FC<Hero3DPassProps> = ({ className = '', isStatic
               <span className="relative inline-flex rounded-full h-2 w-2 bg-[#22C55E]" />
             </span>
             <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 tracking-wider uppercase font-mono">
-              TOKEN #042
+              QUEUE #042
             </span>
           </div>
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-700/60 text-[9px] font-bold uppercase tracking-wider">
@@ -74,7 +74,7 @@ export const Hero3DPass: React.FC<Hero3DPassProps> = ({ className = '', isStatic
         <div className="py-2 flex items-center justify-between gap-2">
           <div>
             <div className="text-[8.5px] font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
-              Digital Token Slip
+              Appointment Slip
             </div>
             <h4 
               className="text-[13.5px] font-black text-slate-900 dark:text-white tracking-tight leading-tight"
@@ -152,7 +152,7 @@ export const Hero3DPass: React.FC<Hero3DPassProps> = ({ className = '', isStatic
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[#22C55E]" />
               </span>
               <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 tracking-wider uppercase font-mono">
-                TOKEN #042
+                QUEUE #042
               </span>
             </div>
 
@@ -169,7 +169,7 @@ export const Hero3DPass: React.FC<Hero3DPassProps> = ({ className = '', isStatic
           >
             <div>
               <div className="text-[9px] font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400 mb-0.5">
-                Digital Token Slip
+                Appointment Slip
               </div>
               <h4
                 className="text-[14px] lg:text-[15px] font-black text-slate-900 dark:text-white tracking-tight leading-snug"

@@ -122,13 +122,13 @@ export function InteractiveBookingShowcase({
       title: 'WhatsApp Slip & Live Queue',
       shortLabel: '4. Digital Slip',
       icon: Ticket,
-      subtitle: 'Digital token on WhatsApp synced with Clinic Waiting Room TV',
+      subtitle: 'Digital slip & queue number on WhatsApp synced with Clinic Waiting Room TV',
       description:
-        'Your verified digital appointment slip is sent immediately to WhatsApp with QR code and Google Maps directions. Track the live queue on your phone and arrive right when your turn is called.',
+        'Your verified digital appointment slip is sent immediately to WhatsApp with QR code and Google Maps directions. Track the live queue number on your phone and arrive right when your turn is called.',
       bullets: [
-        'Instant Slip # and Token sent to WhatsApp',
+        'Instant Slip # and Queue Number sent to WhatsApp',
         'One-tap Google Maps clinic navigation',
-        'Live Token Tracker synced with waiting room TV',
+        'Live Queue Tracker synced with waiting room TV',
         'Dedicated receptionist check-in at desk'
       ],
       ctaText: 'Track Digital Slip',
@@ -683,7 +683,7 @@ export function InteractiveBookingShowcase({
                   {/* Summary Bar & Proceed */}
                   <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/80 flex items-center justify-between shadow-xs">
                     <span className="text-xs text-emerald-900 dark:text-emerald-200 font-semibold">
-                      Selected Slot: <strong>06:20 PM (Token #03)</strong>
+                      Selected Slot: <strong>06:20 PM (Queue #03)</strong>
                     </span>
                     <div className={`px-4 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all ${isClicking && activeStep === 1 ? 'bg-emerald-900 scale-95' : 'bg-emerald-700 text-white'}`}>
                       <span>Proceed to Book</span>
@@ -762,7 +762,7 @@ export function InteractiveBookingShowcase({
                     {/* Confirm Booking Button */}
                     <div className={`w-full py-3 rounded-xl text-center text-xs font-bold flex items-center justify-center gap-2 shadow-md transition-all ${isClicking && activeStep === 2 ? 'bg-emerald-900 scale-95' : 'bg-gradient-to-r from-emerald-600 to-teal-700 text-white'}`}>
                       <Check className="w-4 h-4" />
-                      <span>Confirm Appointment &amp; Generate Token Slip</span>
+                      <span>Confirm Appointment &amp; Generate Slip</span>
                     </div>
                   </div>
                 </div>
@@ -780,7 +780,7 @@ export function InteractiveBookingShowcase({
                     <div className="p-2.5 rounded-xl bg-emerald-700 text-white text-xs font-semibold flex items-center gap-2 shadow-lg animate-fade-in border border-emerald-500">
                       <MessageSquare className="w-4 h-4 text-emerald-200 flex-shrink-0 animate-bounce" />
                       <span className="truncate flex-1">
-                        <strong>WhatsApp:</strong> Assalam-o-Alaikum! Your consultation token #03 is confirmed.
+                        <strong>WhatsApp:</strong> Assalam-o-Alaikum! Your consultation number #03 is confirmed.
                       </span>
                       <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-bold">Now</span>
                     </div>
@@ -805,9 +805,9 @@ export function InteractiveBookingShowcase({
 
                     <div className="py-2.5 flex items-center justify-between">
                       <div>
-                        <p className="text-[10px] text-emerald-200">Patient Consultation Token</p>
+                        <p className="text-[10px] text-emerald-200">Patient Consultation Number</p>
                         <p className="text-3xl font-black tracking-tight" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                          TOKEN # 03
+                          QUEUE # 03
                         </p>
                         <p className="text-xs font-semibold text-emerald-100 mt-0.5">
                           Dr. Waqar Khan • Today at 06:20 PM
@@ -834,7 +834,7 @@ export function InteractiveBookingShowcase({
                       <div>
                         <p className="text-[10px] uppercase font-bold text-slate-400">Live Waiting Room TV Queue</p>
                         <p className="text-xs font-extrabold text-slate-900 dark:text-white">
-                          Now Serving: <span className="text-emerald-600 dark:text-emerald-400">Token #01</span> &middot; Your Token: <strong className="text-emerald-700 dark:text-emerald-300">#03</strong>
+                          Now Serving: <span className="text-emerald-600 dark:text-emerald-400">Queue #01</span> &middot; Your Number: <strong className="text-emerald-700 dark:text-emerald-300">#03</strong>
                         </p>
                       </div>
                     </div>

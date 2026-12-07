@@ -221,14 +221,21 @@ app = FastAPI(
     openapi_url="/openapi.json" if settings.DEBUG else None,
 )
 
-# Add cache-control for built frontend assets (hashed filenames → 1-year immutable)
+UI_CACHE_TTL_SECONDS = 86400  # 24 hours
+UI_CACHE_CONTROL = (
+    f"public, max-age={UI_CACHE_TTL_SECONDS}, "
+    f"s-maxage={UI_CACHE_TTL_SECONDS}, "
+    f"stale-while-revalidate={UI_CACHE_TTL_SECONDS}"
+)
+
+# Add 24-hour cache-control for built React frontend assets
 @app.middleware("http")
 async def add_static_cache_headers(request: Request, call_next):
     response = await call_next(request)
     path = request.url.path
     if path.startswith("/assets/") or path.startswith("/static/"):
-        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
-        expires = datetime.utcnow() + timedelta(seconds=31536000)
+        response.headers["Cache-Control"] = UI_CACHE_CONTROL
+        expires = datetime.utcnow() + timedelta(seconds=UI_CACHE_TTL_SECONDS)
         response.headers["Expires"] = expires.strftime("%a, %d %b %Y %H:%M:%S GMT")
     return response
 
@@ -286,15 +293,26 @@ async def add_security_headers(request: Request, call_next):
     if request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https":
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload"
 
-    # Production Cache-Control: Eliminate Lighthouse 'Use efficient cache lifetimes'
+    # Production Cache-Control: 24-hour TTL (86400s) for all built React UI routes & static assets
     path = request.url.path
-    if path.startswith("/assets/"):
-        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
-    elif any(path.endswith(ext) for ext in [".webp", ".png", ".jpg", ".jpeg", ".ico", ".svg", ".woff2", ".woff", ".ttf", ".webmanifest", "manifest.json"]):
-        response.headers["Cache-Control"] = "public, max-age=2592000, stale-while-revalidate=86400"
-    elif path == "/" or path.endswith(".html") or not "." in path.split("/")[-1]:
-        if not path.startswith("/api"):
-            response.headers["Cache-Control"] = "no-cache, must-revalidate"
+    normalized_hdr_path = path.strip("/").lower()
+    if path == "/sw.js":
+        response.headers["Cache-Control"] = "no-cache, must-revalidate"
+    elif path.startswith("/api") or path in ("/sitemap.xml", "/robots.txt"):
+        pass
+    elif normalized_hdr_path in ("admin", "doctor", "doctor-portal", "doctor-login", "assistant") or normalized_hdr_path.startswith(("admin/", "assistant/")):
+        response.headers["Cache-Control"] = "no-cache, must-revalidate"
+    elif (
+        path.startswith("/assets/")
+        or any(path.endswith(ext) for ext in [".js", ".css", ".webp", ".png", ".jpg", ".jpeg", ".ico", ".svg", ".woff2", ".woff", ".ttf", ".webmanifest", "manifest.json"])
+    ):
+        response.headers["Cache-Control"] = UI_CACHE_CONTROL
+        expires = datetime.utcnow() + timedelta(seconds=UI_CACHE_TTL_SECONDS)
+        response.headers["Expires"] = expires.strftime("%a, %d %b %Y %H:%M:%S GMT")
+    elif response.status_code == 200 and (path == "/" or path.endswith(".html") or "." not in path.split("/")[-1]):
+        response.headers["Cache-Control"] = UI_CACHE_CONTROL
+        expires = datetime.utcnow() + timedelta(seconds=UI_CACHE_TTL_SECONDS)
+        response.headers["Expires"] = expires.strftime("%a, %d %b %Y %H:%M:%S GMT")
 
     return response
 
@@ -827,7 +845,7 @@ async def privacy_policy_page():
   </div>
 </body>
 </html>"""
-    return HTMLResponse(content=html_content, headers={"Cache-Control": "public, max-age=3600"})
+    return HTMLResponse(content=html_content, headers={"Cache-Control": UI_CACHE_CONTROL})
 
 # Check for production frontend bundle in frontend/dist
 frontend_dist = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "dist"))
@@ -863,7 +881,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
                     media_type=media_type,
                     headers={
                         "Content-Encoding": "gzip",
-                        "Cache-Control": "public, max-age=31536000, immutable",
+                        "Cache-Control": UI_CACHE_CONTROL,
                         "Vary": "Accept-Encoding"
                     }
                 )
@@ -874,7 +892,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
             asset_file,
             media_type=media_type,
             headers={
-                "Cache-Control": "public, max-age=31536000, immutable",
+                "Cache-Control": UI_CACHE_CONTROL,
                 "Vary": "Accept-Encoding"
             }
         )
@@ -975,13 +993,15 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
 
         candidate_file = os.path.join(frontend_dist, full_path)
         if full_path and os.path.isfile(candidate_file):
+            if full_path == "sw.js":
+                return FileResponse(candidate_file, media_type="application/javascript; charset=utf-8", headers={"Cache-Control": "no-cache, must-revalidate"})
             if candidate_file.endswith(".webp"):
-                return FileResponse(candidate_file, media_type="image/webp", headers={"Cache-Control": "public, max-age=2592000, immutable"})
-            elif candidate_file.endswith((".png", ".jpg", ".jpeg", ".ico", ".svg")):
-                return FileResponse(candidate_file, headers={"Cache-Control": "public, max-age=2592000, immutable"})
+                return FileResponse(candidate_file, media_type="image/webp", headers={"Cache-Control": UI_CACHE_CONTROL})
+            elif candidate_file.endswith((".png", ".jpg", ".jpeg", ".ico", ".svg", ".woff2", ".json", ".webmanifest")):
+                return FileResponse(candidate_file, headers={"Cache-Control": UI_CACHE_CONTROL})
             elif candidate_file.endswith((".js", ".css")):
-                return FileResponse(candidate_file, headers={"Cache-Control": "public, max-age=31536000, immutable"})
-            return FileResponse(candidate_file)
+                return FileResponse(candidate_file, headers={"Cache-Control": UI_CACHE_CONTROL})
+            return FileResponse(candidate_file, headers={"Cache-Control": UI_CACHE_CONTROL})
 
         # Strip duplicate trailing slash URLs (except root '/')
         if full_path.endswith("/") and full_path != "/":
@@ -1046,7 +1066,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
 
             # Root Home '/'
             if normalized_path == "":
-                return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
+                return HTMLResponse(content=html, headers={"Cache-Control": UI_CACHE_CONTROL})
 
             # Public Directory '/doctors'
             if normalized_path == "doctors":
@@ -1071,7 +1091,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
                     canonical_url="https://dikhancare.io/doctors",
                     ssr_inner_html=ssr_body,
                 )
-                return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
+                return HTMLResponse(content=html, headers={"Cache-Control": UI_CACHE_CONTROL})
 
             # Public Doctor Profile '/doctor/{slug}'
             if normalized_path.startswith("doctor/"):
@@ -1126,7 +1146,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
                         canonical_url=doc_url,
                         ssr_inner_html=ssr_body,
                     )
-                    return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
+                    return HTMLResponse(content=html, headers={"Cache-Control": UI_CACHE_CONTROL})
 
                 html = _inject_seo_page(
                     html,
@@ -1149,7 +1169,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
                     canonical_url="https://dikhancare.io/track",
                     ssr_inner_html='<main><h1>Track Live Clinic Queue Token</h1><p>Check your appointment token slip and real-time calling order in D.I. Khan.</p></main>',
                 )
-                return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
+                return HTMLResponse(content=html, headers={"Cache-Control": UI_CACHE_CONTROL})
 
             if normalized_path == "loyalty" or normalized_path.startswith("loyalty/"):
                 html = _inject_seo_page(
@@ -1160,7 +1180,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
                     canonical_url="https://dikhancare.io/loyalty",
                     ssr_inner_html='<main><h1>VIP Healthcare Loyalty Card</h1><p>Apply for partner clinic consultation discounts across D.I. Khan.</p></main>',
                 )
-                return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
+                return HTMLResponse(content=html, headers={"Cache-Control": UI_CACHE_CONTROL})
 
             if normalized_path in ("join-doctor", "join", "doctor-join"):
                 html = _inject_seo_page(
@@ -1171,7 +1191,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
                     canonical_url="https://dikhancare.io/join-doctor",
                     ssr_inner_html='<main><h1>Join D.I. Khan Care as a Doctor Partner</h1><p>Register your PMDC-verified clinic for online token scheduling.</p></main>',
                 )
-                return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
+                return HTMLResponse(content=html, headers={"Cache-Control": UI_CACHE_CONTROL})
 
             # Specialty Landing Pages '/doctors/{slug}'
             if normalized_path.startswith("doctors/"):
@@ -1214,7 +1234,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
                     robots=robots_val,
                     ssr_inner_html=ssr_body,
                 )
-                return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
+                return HTMLResponse(content=html, headers={"Cache-Control": UI_CACHE_CONTROL})
 
             # Any unrecognized path -> noindex + self canonical (prevents false duplicate of '/')
             html = _inject_seo_page(
@@ -1228,7 +1248,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
             )
             return HTMLResponse(content=html, status_code=404, headers={"Cache-Control": "no-cache, must-revalidate"})
         except Exception:
-            return FileResponse(index_file, headers={"Cache-Control": "no-cache, must-revalidate"})
+            return FileResponse(index_file, headers={"Cache-Control": UI_CACHE_CONTROL})
 else:
     @app.api_route("/", methods=["GET", "HEAD"])
     async def root():

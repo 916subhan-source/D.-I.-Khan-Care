@@ -361,7 +361,7 @@ function PortalSidebar({
                   D.I. Khan Care
                 </div>
                 <div className="text-slate-400 text-[8px] uppercase tracking-widest font-semibold mt-0.5">
-                  DOCTOR APPOINTMENT SYSTEM
+                  Verified Healthcare Portal
                 </div>
               </div>
             </div>
@@ -580,7 +580,7 @@ function StaffLoginSplitView({
                 D.I. Khan Care
               </div>
               <div className="text-teal-300 text-[8px] uppercase tracking-widest font-semibold">
-                DOCTOR APPOINTMENT SYSTEM
+                Verified Healthcare Portal
               </div>
             </div>
           </div>
@@ -646,7 +646,7 @@ function StaffLoginSplitView({
             <img src="/logo.png?v=3" alt="DIKHAN HEALTH CARE" className="w-9 h-9 rounded-full object-cover shadow-xs ring-1 ring-slate-900/5 dark:ring-white/10 bg-white lg:hidden" />
             <div>
               <span className="font-bold text-slate-900 dark:text-white lg:hidden block text-xs">D.I. Khan Care</span>
-              <span className="hidden lg:inline">D.I. Khan Doctor Appointment System</span>
+              <span className="hidden lg:inline">D.I. Khan Care Healthcare Portal</span>
               <span className="text-[10px] text-teal-600 dark:text-emerald-400 font-semibold tracking-wide uppercase lg:hidden block">Staff Workspace</span>
             </div>
           </div>
@@ -1225,7 +1225,7 @@ export default function App() {
                 D.I. Khan <span className="text-emerald-600">Care</span>
               </div>
               <div className="text-[8.5px] sm:text-[9.5px] font-semibold text-slate-500 uppercase tracking-[0.09em] sm:tracking-[0.14em] whitespace-nowrap mt-0.5">
-                Doctor Appointment System
+                Verified Healthcare Portal
               </div>
             </div>
           </button>
@@ -1543,7 +1543,7 @@ export default function App() {
                     Care closer to home
                   </span>
                 </div>
-                <span className="block text-[10px] text-slate-400">Doctor Appointment System · Dera Ismail Khan</span>
+                <span className="block text-[10px] text-slate-400">Verified Healthcare Portal · Dera Ismail Khan</span>
               </div>
             </div>
 
@@ -7093,48 +7093,6 @@ function PatientSection({
   const [quickFilter, setQuickFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Dynamic Typewriter Search Placeholder for Hero Search Bar
-  const searchPlaceholders = useMemo(() => [
-    "Search 'Surgeon Dr Ali Raza' or 'DHQ OPD Schedule'...",
-    "Search 'Gaini specialist' or 'Lady Doctor'...",
-    "Search 'Doctor fees' or 'PMDC verified'...",
-    "Search 'Dr Naveed Anjum' or 'Bachon ka doctor'...",
-    "Search 'Dil ka doctor' or 'Cardiologist'...",
-    "Search 'Opposite DHQ Hospital' or 'Al-Shifa'...",
-    "Search 'Dr Qaiser' or 'Haddi ka doctor'...",
-    "Search 'Pitta operation' or 'Dr Abdul Basit'...",
-    "Search 'Skin specialist' or 'Hair Transplant'...",
-    "Search 'General Physician' or 'Bukhar ka doctor'..."
-  ], []);
-  const [placeholderText, setPlaceholderText] = useState('');
-  const [placeholderIndex, setPlaceholderIndex] = useState(0);
-  const [isDeletingPlaceholder, setIsDeletingPlaceholder] = useState(false);
-
-  useEffect(() => {
-    let timer: any;
-    const currentFull = searchPlaceholders[placeholderIndex % searchPlaceholders.length];
-
-    if (!isDeletingPlaceholder) {
-      if (placeholderText.length < currentFull.length) {
-        timer = setTimeout(() => {
-          setPlaceholderText(currentFull.slice(0, placeholderText.length + 1));
-        }, 55);
-      } else {
-        timer = setTimeout(() => setIsDeletingPlaceholder(true), 2200);
-      }
-    } else {
-      if (placeholderText.length > 0) {
-        timer = setTimeout(() => {
-          setPlaceholderText(placeholderText.slice(0, -1));
-        }, 25);
-      } else {
-        setIsDeletingPlaceholder(false);
-        setPlaceholderIndex((prev) => (prev + 1) % searchPlaceholders.length);
-      }
-    }
-    return () => clearTimeout(timer);
-  }, [placeholderText, isDeletingPlaceholder, placeholderIndex, searchPlaceholders]);
-
   const scrollToResults = () => {
     setTimeout(() => {
       const el = document.getElementById('doctors-results-grid');
@@ -7658,12 +7616,6 @@ function PatientSection({
           <div className="absolute top-6 left-12 w-72 h-72 bg-emerald-500/10 dark:bg-emerald-500/15 rounded-full blur-3xl pointer-events-none animate-ambient-glow" />
           <div className="absolute bottom-6 right-16 w-80 h-80 bg-teal-500/10 dark:bg-teal-500/15 rounded-full blur-3xl pointer-events-none animate-ambient-glow stagger-3" />
 
-          {/* Monetag-Style Floating Geometric Particles */}
-          <div data-parallax-depth="-0.22" className="absolute top-12 left-[18%] w-3.5 h-3.5 rounded-sm bg-emerald-400/40 border border-emerald-500/50 pointer-events-none select-none animate-particle-1 hidden md:block" />
-          <div data-parallax-depth="0.18" className="absolute top-36 right-[22%] w-4 h-4 rounded-sm bg-teal-400/40 border border-teal-500/50 pointer-events-none select-none animate-particle-2 hidden md:block" />
-          <div data-parallax-depth="-0.15" className="absolute bottom-16 right-[45%] w-3 h-3 rounded-sm bg-indigo-400/35 border border-indigo-500/40 pointer-events-none select-none animate-particle-3 hidden sm:block" />
-          <div data-parallax-depth="0.25" className="absolute top-1/2 left-[5%] w-2.5 h-2.5 rounded-sm bg-amber-400/40 border border-amber-500/50 pointer-events-none select-none animate-particle-1 hidden lg:block" />
-
           {/* Floating Decorative Graphics (matching bisedik.edu.pk motion with real-time parallax drift) */}
           <div data-parallax-depth="-0.18" className="absolute top-8 left-8 pointer-events-none opacity-25 dark:opacity-15 select-none hidden lg:block animate-float-sway">
             <svg width="68" height="68" viewBox="0 0 68 68" fill="none">
@@ -7722,42 +7674,39 @@ function PatientSection({
           </div>
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 w-full mb-3 sm:mb-4">
-            {/* Glassmorphism Luxury Hero Card */}
-            <div className="max-w-2xl lg:max-w-3xl backdrop-blur-xl bg-white/85 dark:bg-slate-900/85 border border-white/80 dark:border-slate-800 shadow-xl dark:shadow-2xl rounded-3xl p-3.5 sm:p-7 relative transition-all overflow-hidden sm:overflow-visible">
-              {/* Live District Verification Status Pill & Floating Micro-Badge in Urdu */}
-              <div dir="rtl" className="flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-4">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200/80 dark:border-emerald-700/60 text-[11px] sm:text-xs font-bold text-emerald-800 dark:text-emerald-300 shadow-2xs font-urdu-hero">
+            {/* Refined Clinical Glassmorphism Hero Card */}
+            <div className="max-w-2xl lg:max-w-[44rem] backdrop-blur-xl bg-white/90 dark:bg-slate-900/90 border border-white/90 dark:border-slate-800 shadow-[0_20px_50px_rgba(15,23,42,0.08)] dark:shadow-2xl rounded-3xl p-4 sm:p-7 relative transition-all overflow-hidden sm:overflow-visible">
+              {/* Live District Verification Status Pill */}
+              <div dir="rtl" className="flex flex-wrap items-center justify-between gap-2 mb-3.5 sm:mb-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200/80 dark:border-emerald-700/60 text-[11px] sm:text-xs font-semibold text-emerald-800 dark:text-emerald-300 font-urdu-hero">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                  <span>★ PMDC تصدیق شدہ سپیشلسٹ ڈاکٹرز</span>
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span>PMDC تصدیق شدہ ڈاکٹرز · ڈیرہ اسماعیل خان</span>
                 </div>
-                <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 dark:bg-slate-800/90 border border-emerald-400/30 text-[11px] sm:text-xs font-bold text-emerald-700 dark:text-emerald-300 shadow-sm animate-float-subtle font-urdu-hero">
-                  <Sparkles className="w-3 h-3 text-emerald-500 shrink-0" />
-                  <span>کوئی فیس نہیں · بالکل مفت</span>
+                <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-emerald-300 font-urdu-hero">
+                  <span>آن لائن بکنگ بالکل مفت</span>
                 </div>
               </div>
 
-              {/* Heading with Classical Urdu Nastaliq Calligraphy Typography */}
+              {/* Heading with Balanced Urdu Nastaliq Calligraphy Typography */}
               <h1
                 dir="rtl"
                 lang="ur"
-                className="font-urdu-nastaliq text-center mx-auto flex flex-col gap-1.5 sm:gap-3.5 my-2 sm:my-3 max-w-full px-1"
+                className="font-urdu-nastaliq text-center mx-auto flex flex-col gap-1 sm:gap-2 my-1.5 sm:my-2.5 max-w-full px-1"
               >
-                <span className="block text-[0.82rem] min-[360px]:text-[0.88rem] min-[390px]:text-[0.98rem] min-[430px]:text-[1.12rem] sm:text-2xl md:text-[1.8rem] lg:text-[2.1rem] font-bold text-slate-900 dark:text-white leading-[2.2] sm:leading-[2.3] tracking-normal max-w-full text-center px-1">
-                  اب ڈیرہ اسماعیل خان میں ڈاکٹر تلاش کریں
+                <span className="block text-[0.9rem] min-[360px]:text-[0.98rem] min-[430px]:text-[1.15rem] sm:text-2xl md:text-[1.8rem] lg:text-[2.05rem] font-bold text-slate-900 dark:text-white leading-[1.9] sm:leading-[2.0] tracking-normal max-w-full text-center px-1">
+                  ڈیرہ اسماعیل خان کے مستند ماہر ڈاکٹرز
                 </span>
-                <span className="block text-[0.82rem] min-[360px]:text-[0.88rem] min-[390px]:text-[0.98rem] min-[430px]:text-[1.12rem] sm:text-2xl md:text-[1.8rem] lg:text-[2.1rem] font-bold text-emerald-600 dark:text-emerald-400 leading-[2.2] sm:leading-[2.3] tracking-normal max-w-full text-center px-1">
-                  اور اپوائنٹمنٹ بک کر لیں
+                <span className="block text-[0.9rem] min-[360px]:text-[0.98rem] min-[430px]:text-[1.15rem] sm:text-2xl md:text-[1.8rem] lg:text-[2.05rem] font-bold text-emerald-700 dark:text-emerald-400 leading-[1.9] sm:leading-[2.0] tracking-normal max-w-full text-center px-1">
+                  گھر بیٹھے آن لائن اپوائنٹمنٹ بک کریں
                 </span>
               </h1>
               <p
                 dir="rtl"
                 lang="ur"
-                className="font-urdu-hero text-xs sm:text-sm md:text-[14px] text-slate-600 dark:text-slate-300 mt-2.5 sm:mt-3 leading-[1.7] font-medium max-w-lg text-center mx-auto"
+                className="font-urdu-hero text-xs sm:text-sm md:text-[14px] text-slate-600 dark:text-slate-300 mt-2 sm:mt-2.5 leading-[1.75] font-medium max-w-lg text-center mx-auto"
               >
-                کلینک میں لمبی لائنوں سے بچیں۔ باآسانی ماہر ڈاکٹر کا ٹوکن حاصل کریں اور فیس کلینک پہنچ کر ادا کریں۔
-              </p>
-              <p className="text-[11px] sm:text-xs font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider text-center mt-2 font-sans">
-                PMDC-Verified Specialist Doctors &bull; Dera Ismail Khan Healthcare Portal
+                کلینک میں طویل انتظار سے بچیں — مستند ڈاکٹر کا ڈیجیٹل ٹوکن حاصل کریں اور فیس کلینک پر ادا کریں۔
               </p>
 
               {/* Unified Floating Smart Search Bar in Hero */}
@@ -7767,12 +7716,12 @@ function PatientSection({
                     <Search className="w-4 h-4 text-emerald-600 dark:text-emerald-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
-                      aria-label="Search doctor, clinic, specialty"
-                      placeholder={placeholderText || "Search doctor, clinic, specialty (e.g. Heart, Child)..."}
+                      aria-label="Search doctor, specialty, or clinic"
+                      placeholder="Search doctor, specialty, or clinic (e.g. Cardiologist, DHQ Road)..."
                       value={searchTerm}
                       onChange={e => setSearchTerm(e.target.value)}
                       onKeyDown={e => { if (e.key === 'Enter') scrollToResults(); }}
-                      className="w-full pl-10 pr-8 py-2.5 rounded-xl border-none bg-white dark:bg-slate-900 text-xs sm:text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-xs"
+                      className="w-full pl-10 pr-8 py-2.5 rounded-xl border-none bg-white dark:bg-slate-900 text-xs sm:text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-xs"
                     />
                     {searchTerm && (
                       <button
@@ -7788,7 +7737,7 @@ function PatientSection({
                   <button
                     type="button"
                     onClick={scrollToResults}
-                    className="w-full sm:w-auto px-6 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-extrabold rounded-xl text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap transition-all hover:scale-[1.02] active:scale-95"
+                    className="w-full sm:w-auto px-6 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap transition-all hover:scale-[1.02] active:scale-95"
                   >
                     <Search className="w-4 h-4" />
                     <span>Search Doctors</span>
@@ -7796,19 +7745,18 @@ function PatientSection({
                 </div>
               )}
 
-
               {/* Three Trust Badges */}
-              <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-800 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 font-semibold">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 sm:gap-5 mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-800 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 font-semibold">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-[10px] font-bold">✓</span>
-                  100% Free Booking
+                  <span className="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[10px] font-bold">✓</span>
+                  Free Online Booking
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-[10px] font-bold">✓</span>
-                  Instant Digital Pass
+                  <span className="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[10px] font-bold">✓</span>
+                  Instant Digital Token
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-[10px] font-bold">✓</span>
+                  <span className="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[10px] font-bold">✓</span>
                   Pay Cash at Clinic
                 </span>
               </div>

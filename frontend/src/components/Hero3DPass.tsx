@@ -1,5 +1,5 @@
 import React, { useRef, useState, useCallback } from 'react';
-import { ShieldCheck, QrCode, Sparkles, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, QrCode, CheckCircle2 } from 'lucide-react';
 
 interface Hero3DPassProps {
   className?: string;
@@ -66,25 +66,25 @@ export const Hero3DPass: React.FC<Hero3DPassProps> = ({ className = '', isStatic
             </span>
           </div>
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-700/60 text-[9px] font-bold uppercase tracking-wider">
-            <Sparkles className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400" />
-            Verified Pass
+            <ShieldCheck className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400" />
+            Verified
           </span>
         </div>
 
         <div className="py-2 flex items-center justify-between gap-2">
           <div>
             <div className="text-[8.5px] font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
-              Instant Clinic Pass
+              Digital Token Slip
             </div>
             <h4 
               className="text-[13.5px] font-black text-slate-900 dark:text-white tracking-tight leading-tight"
               style={{ fontFamily: 'Outfit, sans-serif' }}
             >
-              Digital Consultation Token
+              Confirmed Clinic Pass
             </h4>
             <p className="text-[9.5px] font-medium text-slate-500 dark:text-slate-300 mt-0.5 flex items-center gap-1">
               <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              Guaranteed Queue Token
+              Live Queue Position
             </p>
           </div>
           <div className="p-1.5 rounded-xl bg-emerald-50/80 dark:bg-slate-800/90 border border-emerald-200/80 dark:border-slate-700 shadow-2xs flex items-center justify-center shrink-0">
@@ -157,7 +157,7 @@ export const Hero3DPass: React.FC<Hero3DPassProps> = ({ className = '', isStatic
             </div>
 
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-700/60 text-[9px] font-bold uppercase tracking-wider">
-              <Sparkles className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400" />
+              <ShieldCheck className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400" />
               Verified
             </span>
           </div>
@@ -169,17 +169,17 @@ export const Hero3DPass: React.FC<Hero3DPassProps> = ({ className = '', isStatic
           >
             <div>
               <div className="text-[9px] font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400 mb-0.5">
-                Instant Clinic Pass
+                Digital Token Slip
               </div>
               <h4
                 className="text-[14px] lg:text-[15px] font-black text-slate-900 dark:text-white tracking-tight leading-snug"
                 style={{ fontFamily: 'Outfit, sans-serif' }}
               >
-                Digital Consultation Token
+                Confirmed Clinic Pass
               </h4>
               <p className="text-[9.5px] font-medium text-slate-500 dark:text-slate-300 mt-0.5 flex items-center gap-1">
                 <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                Guaranteed Queue Token
+                Live Queue Position
               </p>
             </div>
 
@@ -206,7 +206,7 @@ export const Hero3DPass: React.FC<Hero3DPassProps> = ({ className = '', isStatic
             </div>
             <div className="flex items-center gap-1 text-[8.5px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-slate-800/90 px-1.5 py-0.5 rounded border border-emerald-200/80 dark:border-slate-700">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
-              Live Clinic Sync
+              Live Sync
             </div>
           </div>
 

@@ -14,7 +14,7 @@
   <link rel="shortcut icon" href="/favicon.ico" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <meta name="theme-color" content="#0d9488" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <link rel="manifest" href="/manifest.json" />
 
   <!-- Local Geographic SEO Meta Tags for D.I. Khan Proximity Ranking -->
@@ -803,6 +803,14 @@
   <audio id="dikhan-pre-chime" src="/startup_chime.wav" preload="none"></audio>
   <script>
     (function () {
+      // Lock mobile viewport zoom across iOS Safari gesture events (pinch / double-tap)
+      try {
+        var preventZoom = function (e) { e.preventDefault(); };
+        document.addEventListener('gesturestart', preventZoom, { passive: false });
+        document.addEventListener('gesturechange', preventZoom, { passive: false });
+        document.addEventListener('gestureend', preventZoom, { passive: false });
+      } catch (e) { }
+
       // Enforce permanent Light Mode & mark splash active so navbar logo stays hidden until arrival
       try {
         localStorage.removeItem('dikhan_theme');

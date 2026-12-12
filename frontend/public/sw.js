@@ -1,5 +1,5 @@
 // Service Worker for D.I. Khan Care PWA & Android TWA (24-Hour React Build UI Cache)
-const CACHE_NAME = 'dikhan-care-ui-v5';
+const CACHE_NAME = 'dikhan-care-ui-v6';
 const UI_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const CACHED_AT_HEADER = 'x-sw-cached-at';
 
@@ -10,7 +10,7 @@ const PRECACHE_ASSETS = [
   '/favicon-48x48.png',
   '/icon-192.png',
   '/icon-512.png',
-  '/logo.png?v=3',
+  '/logo.png?v=4',
   '/images/private-clinic-consultation.webp',
   '/images/private-clinic-consultation-mobile.webp'
 ];

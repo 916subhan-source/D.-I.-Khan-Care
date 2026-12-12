@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'mobile/**'
+      - 'frontend/public/icon-512.png'
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 

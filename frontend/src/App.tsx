@@ -1207,7 +1207,7 @@ export default function App() {
       )}
 
       {/* ── Public Top Navbar — Upgraded Modern Healthcare Header ── */}
-      <header className="sticky top-0 z-50 bg-white/90 border-b border-slate-200/75 shadow-[0_1px_14px_rgba(15,23,42,0.04)]" style={{ backdropFilter: 'blur(14px)' }}>
+      <header className="sticky top-0 z-50 bg-white/90 border-b border-slate-200/75 shadow-[0_1px_14px_rgba(15,23,42,0.04)]" style={{ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}>
         <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-4 w-full">
           {/* Brand Logo Lockup */}
           <button
@@ -1506,7 +1506,7 @@ export default function App() {
       />
 
       {/* ── Content ── */}
-      <main className="flex-1 pb-20 md:pb-0 dark:bg-[#080d14] overflow-x-hidden w-full max-w-full">
+      <main className="flex-1 pb-20 md:pb-0 dark:bg-[#080d14] overflow-x-clip w-full max-w-full">
         {activeTab === 'track' ? (
           <TrackAppointmentSection onBackToDirectory={() => handleSwitchRole('home')} />
         ) : activeTab === 'loyalty' ? (
@@ -7608,7 +7608,7 @@ function PatientSection({
   }
 
   return (
-    <div style={{ zoom: typeof window !== 'undefined' && window.innerWidth < 768 ? '1' : (zoomLevel === '105' ? '1.05' : zoomLevel === '110' ? '1.10' : '1') }} className="transition-all duration-300 mobile-zoom-safe overflow-x-hidden w-full max-w-full">
+    <div style={{ zoom: typeof window !== 'undefined' && window.innerWidth < 768 ? '1' : (zoomLevel === '105' ? '1.05' : zoomLevel === '110' ? '1.10' : '1') }} className="transition-all duration-300 mobile-zoom-safe overflow-x-clip w-full max-w-full">
       {/* ── Modern Hero Section with Image Banner & Cinematic Floating Atmosphere (HOME VIEW ONLY) ── */}
       {isHomeView && (
         <div className="relative bg-[#f0f6f3] dark:bg-[#071317] border-b border-clinic-100/80 dark:border-slate-800/80 pt-5 sm:pt-9 lg:pt-11 pb-6 sm:pb-10 overflow-hidden">

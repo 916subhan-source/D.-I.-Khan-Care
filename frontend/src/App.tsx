@@ -72,7 +72,6 @@ import {
 } from 'lucide-react';
 import { apiFetch, invalidateApiCache } from './lib/api';
 import { playStartupChime, initGlobalButtonSounds, playButtonClickSound } from './utils/sound';
-import Hero3DPass from './components/Hero3DPass';
 import HealthChatbot from './components/HealthChatbot';
 import HomeVisualFilters, { HOME_CONDITIONS } from './components/HomeVisualFilters';
 import JoinAsDoctorSection from './components/JoinAsDoctorSection';
@@ -7776,18 +7775,15 @@ function PatientSection({
                       <span>Live Clinic Sync &bull; D.I. Khan</span>
                     </div>
 
-                    {/* Bottom-right Clinic Caption (clear of docked Hero3DPass) */}
-                    <div className="absolute bottom-4 right-4 left-[244px] text-right text-white">
-                      <p className="text-[10px] uppercase tracking-widest text-emerald-300 font-bold">Verified Care</p>
-                      <p className="text-xs font-semibold text-white/95 leading-snug">
-                        WhatsApp turn alerts &amp; live queue sync
-                      </p>
+                    {/* Bottom Clinic Caption */}
+                    <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-4 text-white">
+                      <div>
+                        <p className="text-[10px] uppercase tracking-widest text-emerald-300 font-bold">Verified Care</p>
+                        <p className="text-xs sm:text-[13px] font-semibold text-white/95 leading-snug">
+                          Zero waiting-hall crowding with WhatsApp turn alerts &amp; live queue sync
+                        </p>
+                      </div>
                     </div>
-                  </div>
-
-                  {/* Interactive 3D Digital Appointment Slip docked cleanly at lower-left */}
-                  <div className="absolute -bottom-5 -left-6 z-20 select-none">
-                    <Hero3DPass />
                   </div>
                 </div>
               </div>

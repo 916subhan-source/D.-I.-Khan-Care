@@ -310,9 +310,7 @@ async def add_security_headers(request: Request, call_next):
         expires = datetime.utcnow() + timedelta(seconds=UI_CACHE_TTL_SECONDS)
         response.headers["Expires"] = expires.strftime("%a, %d %b %Y %H:%M:%S GMT")
     elif response.status_code == 200 and (path == "/" or path.endswith(".html") or "." not in path.split("/")[-1]):
-        response.headers["Cache-Control"] = UI_CACHE_CONTROL
-        expires = datetime.utcnow() + timedelta(seconds=UI_CACHE_TTL_SECONDS)
-        response.headers["Expires"] = expires.strftime("%a, %d %b %Y %H:%M:%S GMT")
+        response.headers["Cache-Control"] = "no-cache, must-revalidate"
 
     return response
 
@@ -1066,7 +1064,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
 
             # Root Home '/'
             if normalized_path == "":
-                return HTMLResponse(content=html, headers={"Cache-Control": UI_CACHE_CONTROL})
+                return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
 
             # Public Directory '/doctors'
             if normalized_path == "doctors":
@@ -1091,7 +1089,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
                     canonical_url="https://dikhancare.io/doctors",
                     ssr_inner_html=ssr_body,
                 )
-                return HTMLResponse(content=html, headers={"Cache-Control": UI_CACHE_CONTROL})
+                return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
 
             # Public Doctor Profile '/doctor/{slug}'
             if normalized_path.startswith("doctor/"):
@@ -1146,7 +1144,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
                         canonical_url=doc_url,
                         ssr_inner_html=ssr_body,
                     )
-                    return HTMLResponse(content=html, headers={"Cache-Control": UI_CACHE_CONTROL})
+                    return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
 
                 html = _inject_seo_page(
                     html,
@@ -1169,7 +1167,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
                     canonical_url="https://dikhancare.io/track",
                     ssr_inner_html='<main><h1>Track Live Clinic Queue Token</h1><p>Check your appointment token slip and real-time calling order in D.I. Khan.</p></main>',
                 )
-                return HTMLResponse(content=html, headers={"Cache-Control": UI_CACHE_CONTROL})
+                return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
 
             if normalized_path == "loyalty" or normalized_path.startswith("loyalty/"):
                 html = _inject_seo_page(
@@ -1180,7 +1178,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
                     canonical_url="https://dikhancare.io/loyalty",
                     ssr_inner_html='<main><h1>VIP Healthcare Loyalty Card</h1><p>Apply for partner clinic consultation discounts across D.I. Khan.</p></main>',
                 )
-                return HTMLResponse(content=html, headers={"Cache-Control": UI_CACHE_CONTROL})
+                return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
 
             if normalized_path in ("join-doctor", "join", "doctor-join"):
                 html = _inject_seo_page(
@@ -1191,7 +1189,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
                     canonical_url="https://dikhancare.io/join-doctor",
                     ssr_inner_html='<main><h1>Join D.I. Khan Care as a Doctor Partner</h1><p>Register your PMDC-verified clinic for online token scheduling.</p></main>',
                 )
-                return HTMLResponse(content=html, headers={"Cache-Control": UI_CACHE_CONTROL})
+                return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
 
             # Specialty Landing Pages '/doctors/{slug}'
             if normalized_path.startswith("doctors/"):
@@ -1234,7 +1232,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
                     robots=robots_val,
                     ssr_inner_html=ssr_body,
                 )
-                return HTMLResponse(content=html, headers={"Cache-Control": UI_CACHE_CONTROL})
+                return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
 
             # Any unrecognized path -> noindex + self canonical (prevents false duplicate of '/')
             html = _inject_seo_page(
@@ -1248,7 +1246,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
             )
             return HTMLResponse(content=html, status_code=404, headers={"Cache-Control": "no-cache, must-revalidate"})
         except Exception:
-            return FileResponse(index_file, headers={"Cache-Control": UI_CACHE_CONTROL})
+            return FileResponse(index_file, headers={"Cache-Control": "no-cache, must-revalidate"})
 else:
     @app.api_route("/", methods=["GET", "HEAD"])
     async def root():

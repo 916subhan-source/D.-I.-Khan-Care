@@ -1207,7 +1207,7 @@ export default function App() {
       )}
 
       {/* ── Public Top Navbar — Upgraded Modern Healthcare Header ── */}
-      <header className="sticky top-0 z-50 bg-white/90 border-b border-slate-200/75 shadow-[0_1px_14px_rgba(15,23,42,0.04)]" style={{ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}>
+      <header className="fixed top-0 left-0 right-0 z-40 bg-white/90 border-b border-slate-200/75 shadow-[0_1px_14px_rgba(15,23,42,0.04)]" style={{ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}>
         <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-4 w-full">
           {/* Brand Logo Lockup */}
           <button
@@ -1347,6 +1347,7 @@ export default function App() {
           </div>
         </div>
       </header>
+      <div className="h-[69px] flex-shrink-0" aria-hidden="true" />
 
       {/* ── Public Mobile Slide-over Drawer ── */}
       {showMobileNav && (

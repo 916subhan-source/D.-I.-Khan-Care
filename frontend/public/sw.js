@@ -1,5 +1,5 @@
 // Service Worker for D.I. Khan Care PWA & Android TWA (24-Hour React Build UI Cache)
-const CACHE_NAME = 'dikhan-care-ui-v7';
+const CACHE_NAME = 'dikhan-care-ui-v8';
 const UI_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const CACHED_AT_HEADER = 'x-sw-cached-at';
 
@@ -89,8 +89,20 @@ self.addEventListener('fetch', (event) => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(event.request);
 
-      // Serve immediately when within the 24-hour TTL window for smooth zero-wait delivery
+      // Serve immediately when within the 24-hour TTL window for smooth zero-wait delivery.
+      // For HTML navigations, also revalidate in the background so deployments update automatically.
       if (isFresh(cached)) {
+        if (event.request.mode === 'navigate') {
+          event.waitUntil(
+            fetch(event.request, { cache: 'no-cache' })
+              .then((res) => {
+                if (res && res.status === 200 && res.type === 'basic') {
+                  return storeWithTimestamp(cache, event.request, res);
+                }
+              })
+              .catch(() => {})
+          );
+        }
         return cached;
       }
 

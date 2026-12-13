@@ -78,7 +78,7 @@ import HomeVisualFilters, { HOME_CONDITIONS } from './components/HomeVisualFilte
 import JoinAsDoctorSection from './components/JoinAsDoctorSection';
 import { InteractiveBookingShowcase } from './components/InteractiveBookingShowcase';
 import { DownloadAppModal } from './components/DownloadAppModal';
-import { ShineBorder, HeartbeatField, ClinicalTrustBento } from './components/MotionEffects';
+import { ShineBorder, HeartbeatField, ClinicalTrustBento, ClinicLandmarksMarquee, PatientFaqSection } from './components/MotionEffects';
 
 
 // ── Shared Domain Types, Formatters, Calling Order & Constants ──
@@ -7047,7 +7047,7 @@ function PatientSection({
   navResetTrigger = 0
 }: {
   openTrackTrigger?: number;
-  onSwitchRole?: (r: 'home' | 'patient' | 'assistant' | 'doctor' | 'admin' | 'track') => void;
+  onSwitchRole?: (r: 'home' | 'patient' | 'assistant' | 'doctor' | 'admin' | 'track' | 'join-doctor') => void;
   isHomeView?: boolean;
   activeTab?: string;
   navResetTrigger?: number;
@@ -7594,175 +7594,216 @@ function PatientSection({
 
   return (
     <div style={{ zoom: typeof window !== 'undefined' && window.innerWidth < 768 ? '1' : (zoomLevel === '105' ? '1.05' : zoomLevel === '110' ? '1.10' : '1') }} className="transition-all duration-300 mobile-zoom-safe overflow-x-clip w-full max-w-full">
-      {/* ── Modern Hero Section with Image Banner & Cinematic Floating Atmosphere (HOME VIEW ONLY) ── */}
+      {/* ── Flagship Split-Stage Clinical Hero (Zocdoc + MotionSites + Velora Split Architecture) ── */}
       {isHomeView && (
-        <div className="relative hero-studio-mesh border-b border-clinic-100/80 dark:border-slate-800/80 pt-5 sm:pt-9 lg:pt-11 pb-6 sm:pb-10 overflow-hidden">
-          {/* Clinical ECG Heartbeat Field Backdrop (MotionSites Corvana-inspired) */}
+        <section aria-label="Find doctors in Dera Ismail Khan" className="relative hero-studio-mesh border-b border-clinic-100/80 dark:border-slate-800/80 pt-5 sm:pt-8 lg:pt-10 pb-6 sm:pb-10 overflow-hidden">
           <HeartbeatField />
 
-          {/* Cinematic Ambient Glow Blooms */}
-          <div className="absolute top-6 left-12 w-72 h-72 bg-emerald-500/12 dark:bg-emerald-500/16 rounded-full blur-3xl pointer-events-none animate-ambient-glow" />
-          <div className="absolute bottom-6 right-16 w-80 h-80 bg-teal-500/12 dark:bg-teal-500/16 rounded-full blur-3xl pointer-events-none animate-ambient-glow stagger-3" />
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+              {/* Left Column: Bilingual Editorial Headline, 3-Part Search Matrix & Quick Chips */}
+              <div className="lg:col-span-7">
+                <div className="backdrop-blur-xl bg-white/90 dark:bg-slate-900/90 border border-white/90 dark:border-slate-800 reflective-surface rounded-3xl p-4 sm:p-7 relative overflow-hidden">
+                  <ShineBorder borderWidth={1.25} duration={14} shineColor={['#10b981', '#14b8a6', '#38bdf8']} className="opacity-55" />
 
-          {/* Floating Decorative Graphics (matching bisedik.edu.pk motion with real-time parallax drift) */}
-          <div data-parallax-depth="-0.18" className="absolute top-8 left-8 pointer-events-none opacity-25 dark:opacity-15 select-none hidden lg:block animate-float-sway">
-            <svg width="68" height="68" viewBox="0 0 68 68" fill="none">
-              <circle cx="6" cy="6" r="3" fill="#0d9488" />
-              <circle cx="26" cy="6" r="3" fill="#0d9488" />
-              <circle cx="46" cy="6" r="3" fill="#0d9488" />
-              <circle cx="6" cy="26" r="3" fill="#0d9488" />
-              <circle cx="26" cy="26" r="3" fill="#0d9488" />
-              <circle cx="46" cy="26" r="3" fill="#0d9488" />
-              <circle cx="6" cy="46" r="3" fill="#0d9488" />
-              <circle cx="26" cy="46" r="3" fill="#0d9488" />
-              <circle cx="46" cy="46" r="3" fill="#0d9488" />
-            </svg>
-          </div>
-          <div data-parallax-depth="0.14" className="absolute bottom-10 left-1/3 pointer-events-none opacity-20 dark:opacity-10 select-none hidden sm:block animate-float-smooth">
-            <svg width="70" height="20" viewBox="0 0 70 20" fill="none">
-              <path d="M2 10C8 2 14 18 20 10C26 2 32 18 38 10C44 2 50 18 56 10C62 2 68 18 68 10" stroke="#059669" strokeWidth="3" strokeLinecap="round" />
-            </svg>
-          </div>
+                  <div dir="rtl" className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200/80 dark:border-emerald-700/60 text-[11px] sm:text-xs font-semibold text-emerald-800 dark:text-emerald-300 font-urdu-hero">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <span>PMDC تصدیق شدہ ڈاکٹرز · ڈیرہ اسماعیل خان</span>
+                    </div>
+                    <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-emerald-300 font-urdu-hero">
+                      آن لائن بکنگ بالکل مفت
+                    </span>
+                  </div>
 
-          {/* Right photo filling the right side, seamlessly dissolving into the background on the left (displayed on tablet & desktop for optimal mobile LCP performance) */}
-          <div className="hidden sm:block absolute right-0 top-0 bottom-0 w-full sm:w-[60%] lg:w-[58%] xl:w-[55%] h-full pointer-events-none overflow-hidden select-none">
-            <picture>
-              <source
-                media="(max-width: 640px)"
-                srcSet="/images/private-clinic-consultation-mobile.webp"
-                type="image/webp"
-              />
-              <source
-                srcSet="/images/private-clinic-consultation.webp"
-                type="image/webp"
-              />
-              <img
-                src="/images/private-clinic-consultation.jpg"
-                srcSet="/images/private-clinic-consultation-mobile.jpg 600w, /images/private-clinic-consultation.jpg 1200w"
-                sizes="(max-width: 640px) 100vw, 55vw"
-                alt="Doctor consultation in a private clinic in Dera Ismail Khan"
-                className="w-full h-full object-cover object-[center_right] lg:object-center opacity-40 sm:opacity-75 lg:opacity-100 dark:opacity-20 dark:mix-blend-luminosity"
-                style={{
-                  WebkitMaskImage: 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.2) 20%, rgba(0,0,0,0.85) 50%, black 75%)',
-                  maskImage: 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.2) 20%, rgba(0,0,0,0.85) 50%, black 75%)'
-                }}
-                fetchPriority="high"
-                loading="eager"
-                decoding="async"
-                width={1200}
-                height={896}
-              />
-            </picture>
-            {/* Broad, soft linear gradient wash matching container background */}
-            <div
-              className="absolute inset-y-0 left-0 w-full sm:w-3/5 bg-gradient-to-r from-[#f0f6f3] via-[#f0f6f3]/95 sm:via-[#f0f6f3]/85 to-transparent dark:from-[#071317] dark:via-[#071317]/95 sm:dark:via-[#071317]/85 dark:to-transparent pointer-events-none"
-            />
-            {/* Subtle top & bottom dark fade in dark mode */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#071317] via-transparent to-[#071317]/40 pointer-events-none hidden dark:block" />
-          </div>
+                  <h1
+                    dir="rtl"
+                    lang="ur"
+                    className="font-urdu-nastaliq text-center lg:text-right flex flex-col gap-1 sm:gap-1.5 my-1.5 max-w-full"
+                  >
+                    <span className="block text-[0.95rem] min-[360px]:text-[1.05rem] sm:text-2xl md:text-[1.75rem] lg:text-[2rem] font-bold text-slate-900 dark:text-white leading-[1.9] sm:leading-[1.95]">
+                      ڈیرہ اسماعیل خان کے مستند ماہر ڈاکٹرز
+                    </span>
+                    <span className="block text-[0.95rem] min-[360px]:text-[1.05rem] sm:text-2xl md:text-[1.75rem] lg:text-[2rem] font-bold text-emerald-700 dark:text-emerald-400 leading-[1.9] sm:leading-[1.95]">
+                      گھر بیٹھے آن لائن اپوائنٹمنٹ بک کریں
+                    </span>
+                  </h1>
 
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 w-full mb-3 sm:mb-4">
-            {/* Refined Clinical Glassmorphism Hero Card */}
-            <div className="max-w-2xl lg:max-w-[44rem] backdrop-blur-xl bg-white/90 dark:bg-slate-900/90 border border-white/90 dark:border-slate-800 reflective-surface rounded-3xl p-4 sm:p-7 relative transition-colors overflow-hidden">
-              <ShineBorder borderWidth={1.25} duration={14} shineColor={['#10b981', '#14b8a6', '#38bdf8']} className="opacity-55" />
-              {/* Live District Verification Status Pill */}
-              <div dir="rtl" className="flex flex-wrap items-center justify-between gap-2 mb-3.5 sm:mb-4">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200/80 dark:border-emerald-700/60 text-[11px] sm:text-xs font-semibold text-emerald-800 dark:text-emerald-300 font-urdu-hero">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span>PMDC تصدیق شدہ ڈاکٹرز · ڈیرہ اسماعیل خان</span>
-                </div>
-                <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-emerald-300 font-urdu-hero">
-                  <span>آن لائن بکنگ بالکل مفت</span>
+                  <p className="text-xs sm:text-[13.5px] text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed text-center lg:text-left">
+                    Find PMDC-verified consultants across Dera Ismail Khan, reserve your live queue number for free, and pay consultation fees in cash at the clinic.
+                  </p>
+
+                  {/* Unified 3-Part Hero Search Matrix (Specialty/Doctor + Area + Primary CTA) */}
+                  <div className="mt-4 sm:mt-5 p-1.5 sm:p-2 rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-inner grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                    <div className="relative sm:col-span-6 w-full">
+                      <Search className="w-4 h-4 text-emerald-600 dark:text-emerald-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        aria-label="Search doctor, specialty, or symptom"
+                        placeholder="Doctor, specialty, or symptom..."
+                        value={searchTerm}
+                        onChange={e => setSearchTerm(e.target.value)}
+                        onKeyDown={e => { if (e.key === 'Enter') scrollToResults(); }}
+                        className="w-full pl-10 pr-8 py-2.5 rounded-xl border-none bg-white dark:bg-slate-900 text-xs sm:text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-xs"
+                      />
+                      {searchTerm && (
+                        <button
+                          type="button"
+                          onClick={() => setSearchTerm('')}
+                          aria-label="Clear search input"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="relative sm:col-span-3 w-full">
+                      <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <select
+                        aria-label="Select clinic area in Dera Ismail Khan"
+                        value={selectedLocality}
+                        onChange={e => { setSelectedLocality(e.target.value); setQuickFilter('all'); }}
+                        className="w-full pl-8 pr-2 py-2.5 rounded-xl border-none bg-white dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-xs cursor-pointer truncate"
+                      >
+                        {subRegions.map(r => (
+                          <option key={r} value={r}>{r === 'All D.I. Khan' ? 'All Areas' : r}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={scrollToResults}
+                      className="sm:col-span-3 w-full px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap transition-[transform,filter] duration-150 active:scale-[0.96]"
+                    >
+                      <Search className="w-4 h-4 shrink-0" />
+                      <span>Search Doctors</span>
+                    </button>
+                  </div>
+
+                  {/* Quick One-Tap Specialty & Availability Shortcuts */}
+                  <div className="mt-3.5 flex flex-wrap items-center justify-center lg:justify-start gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuickFilter(quickFilter === 'today' ? 'all' : 'today');
+                        scrollToResults();
+                      }}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
+                        quickFilter === 'today'
+                          ? 'bg-emerald-600 text-white border-emerald-600'
+                          : 'bg-emerald-50/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 hover:border-emerald-400'
+                      }`}
+                    >
+                      OPD Today
+                    </button>
+                    {['Cardiologist', 'Medical Specialist', 'General Surgeon', 'Child Specialist', 'Gynaecologist'].map(spec => {
+                      const active = selectedSpecialty.toLowerCase() === spec.toLowerCase();
+                      return (
+                        <button
+                          key={spec}
+                          type="button"
+                          onClick={() => {
+                            setSelectedSpecialty(active ? 'All specialties' : spec);
+                            setSelectedCondition('');
+                            setSelectedConditionLabel('');
+                            scrollToResults();
+                          }}
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white'
+                              : 'bg-white/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200/80 dark:border-slate-700 hover:border-emerald-400'
+                          }`}
+                        >
+                          {spec}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Trust Footnote + Returning Patient Queue Shortcut */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-800 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 font-semibold">
+                    <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[10px] font-bold">✓</span>
+                        Free Booking
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[10px] font-bold">✓</span>
+                        Live Queue Pass
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[10px] font-bold">✓</span>
+                        Pay Cash at Clinic
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onSwitchRole ? onSwitchRole('track') : setShowTrack(true)}
+                      className="text-emerald-700 dark:text-emerald-400 hover:underline font-bold cursor-pointer inline-flex items-center gap-1"
+                    >
+                      <span>Track queue slip</span>
+                      <span aria-hidden="true">&rarr;</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              {/* Heading with Balanced Urdu Nastaliq Calligraphy Typography */}
-              <h1
-                dir="rtl"
-                lang="ur"
-                className="font-urdu-nastaliq text-center mx-auto flex flex-col gap-1 sm:gap-2 my-1.5 sm:my-2.5 max-w-full px-1"
-              >
-                <span className="block text-[0.9rem] min-[360px]:text-[0.98rem] min-[430px]:text-[1.15rem] sm:text-2xl md:text-[1.8rem] lg:text-[2.05rem] font-bold text-slate-900 dark:text-white leading-[1.9] sm:leading-[2.0] tracking-normal max-w-full text-center px-1">
-                  ڈیرہ اسماعیل خان کے مستند ماہر ڈاکٹرز
-                </span>
-                <span className="block text-[0.9rem] min-[360px]:text-[0.98rem] min-[430px]:text-[1.15rem] sm:text-2xl md:text-[1.8rem] lg:text-[2.05rem] font-bold text-emerald-700 dark:text-emerald-400 leading-[1.9] sm:leading-[2.0] tracking-normal max-w-full text-center px-1">
-                  گھر بیٹھے آن لائن اپوائنٹمنٹ بک کریں
-                </span>
-              </h1>
-              <p
-                dir="rtl"
-                lang="ur"
-                className="font-urdu-hero text-xs sm:text-sm md:text-[14px] text-slate-600 dark:text-slate-300 mt-2 sm:mt-2.5 leading-[1.75] font-medium max-w-lg text-center mx-auto"
-              >
-                کلینک میں طویل انتظار سے بچیں — مستند ڈاکٹر کا آن لائن نمبر حاصل کریں اور فیس کلینک پر ادا کریں۔
-              </p>
+              {/* Right Column: Framed Clinical Consultation Visual Stage & Interactive 3D Pass */}
+              <div className="hidden lg:block lg:col-span-5">
+                <div className="relative rounded-3xl overflow-visible">
+                  <div className="relative aspect-[10/9] rounded-3xl overflow-hidden outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 shadow-2xl bg-slate-900">
+                    <picture>
+                      <source srcSet="/images/private-clinic-consultation.webp" type="image/webp" />
+                      <img
+                        src="/images/private-clinic-consultation.jpg"
+                        alt="Doctor consultation in a private clinic in Dera Ismail Khan"
+                        className="w-full h-full object-cover object-center"
+                        fetchPriority="high"
+                        loading="eager"
+                        decoding="async"
+                        width={1200}
+                        height={896}
+                      />
+                    </picture>
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent pointer-events-none" />
 
-              {/* Unified Floating Smart Search Bar in Hero */}
-              {isHomeView && (
-                <div className="mt-4 sm:mt-5 p-1.5 sm:p-2 rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-inner flex flex-col sm:flex-row items-center gap-2">
-                  <div className="relative flex-1 w-full">
-                    <Search className="w-4 h-4 text-emerald-600 dark:text-emerald-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      aria-label="Search doctor, specialty, or clinic"
-                      placeholder="Search doctor, specialty, or clinic (e.g. Cardiologist, DHQ Road)..."
-                      value={searchTerm}
-                      onChange={e => setSearchTerm(e.target.value)}
-                      onKeyDown={e => { if (e.key === 'Enter') scrollToResults(); }}
-                      className="w-full pl-10 pr-8 py-2.5 rounded-xl border-none bg-white dark:bg-slate-900 text-xs sm:text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-xs"
-                    />
-                    {searchTerm && (
-                      <button
-                        type="button"
-                        onClick={() => setSearchTerm('')}
-                        aria-label="Clear search input"
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    )}
+                    {/* Top-right Frosted Live OPD Badge */}
+                    <div className="absolute top-4 right-4 px-3 py-1.5 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-white/60 dark:border-slate-700 shadow-lg flex items-center gap-2 text-[11px] font-bold text-slate-900 dark:text-white">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                      <span>Live Clinic Sync &bull; D.I. Khan</span>
+                    </div>
+
+                    {/* Bottom-right Clinic Caption (clear of docked Hero3DPass) */}
+                    <div className="absolute bottom-4 right-4 left-[244px] text-right text-white">
+                      <p className="text-[10px] uppercase tracking-widest text-emerald-300 font-bold">Verified Care</p>
+                      <p className="text-xs font-semibold text-white/95 leading-snug">
+                        WhatsApp turn alerts &amp; live queue sync
+                      </p>
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={scrollToResults}
-                    className="w-full sm:w-auto px-6 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap transition-all hover:scale-[1.02] active:scale-95"
-                  >
-                    <Search className="w-4 h-4" />
-                    <span>Search Doctors</span>
-                  </button>
-                </div>
-              )}
 
-              {/* Three Trust Badges */}
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 sm:gap-5 mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-800 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 font-semibold">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[10px] font-bold">✓</span>
-                  Free Online Booking
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[10px] font-bold">✓</span>
-                  Instant Queue Number
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-[10px] font-bold">✓</span>
-                  Pay Cash at Clinic
-                </span>
+                  {/* Interactive 3D Digital Appointment Slip docked cleanly at lower-left */}
+                  <div className="absolute -bottom-5 -left-6 z-20 select-none">
+                    <Hero3DPass />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
+        </section>
+      )}
 
-          {/* ── 3D Timothy Ricks-Style Glassmorphic Digital Patient Pass (Desktop >= 1024px) ── */}
-          <div
-            className="absolute z-10 pointer-events-auto hidden lg:block -translate-x-1/2 select-none"
-            style={{
-              left: '77%',
-              top: '14%'
-            }}
-          >
-            <Hero3DPass />
-          </div>
-        </div>
+      {/* ── Partner Clinic Corridors Trust Marquee (Home View Only) ── */}
+      {isHomeView && (
+        <ClinicLandmarksMarquee
+          onSelectCorridor={(corridor) => {
+            setSearchTerm(corridor.split('(')[0].split(' ')[0]);
+            scrollToResults();
+          }}
+        />
       )}
 
       {/* ── In Directory / Find a Doctor View: Clean Header with 4-part Search Bar (Hero Card Removed) ── */}
@@ -7871,65 +7912,8 @@ function PatientSection({
         </div>
       )}
 
-      {/* ── In Home View: Visual Filter Carousels / In Directory View: Horizontal Specialty Pills ── */}
-      {isHomeView ? (
-        <div id="home-filters-container" className="max-w-7xl mx-auto px-4 sm:px-6">
-          {/* ── Clinical Trust & Live Network Bento Strip (Magic UI + Corvana AI inspired) ── */}
-          <ClinicalTrustBento
-            doctorCount={doctors.length}
-            onExploreDoctors={scrollToResults}
-            onTrackSlip={() => setShowTrack(true)}
-          />
-
-          {/* ── Live Interactive Booking Showcase (Xpereozz Animated Style) ── */}
-          <InteractiveBookingShowcase
-            onStartBooking={() => {
-              scrollToResults();
-            }}
-            onTrackAppointment={() => {
-              setShowTrack(true);
-            }}
-          />
-
-          <HomeVisualFilters
-            selectedSpecialty={selectedSpecialty}
-            selectedCondition={selectedCondition}
-            onSelectSpecialty={(spec) => {
-              if (selectedSpecialty.toLowerCase() === spec.toLowerCase()) {
-                setSelectedSpecialty('All specialties');
-                try { window.history.pushState({}, '', '/doctors'); } catch (_) { }
-              } else {
-                setSelectedSpecialty(spec);
-                setSelectedCondition('');
-                setSelectedConditionLabel('');
-                try {
-                  const slug = getSpecialtySlug(spec);
-                  window.history.pushState({}, '', `/doctors/${slug}`);
-                } catch (_) { }
-              }
-              scrollToResults();
-            }}
-            onSelectCondition={(condId, label) => {
-              if (selectedCondition.toLowerCase() === condId.toLowerCase()) {
-                setSelectedCondition('');
-                setSelectedConditionLabel('');
-              } else {
-                setSelectedCondition(condId);
-                setSelectedConditionLabel(label);
-                setSelectedSpecialty('All specialties');
-              }
-              scrollToResults();
-            }}
-            onViewAll={() => {
-              setSelectedSpecialty('All specialties');
-              setSelectedCondition('');
-              setSelectedConditionLabel('');
-              setSearchTerm('');
-              onSwitchRole?.('patient');
-            }}
-          />
-        </div>
-      ) : (
+      {/* ── In Directory View: Horizontal Specialty Pills ── */}
+      {!isHomeView && (
         <div className="bg-white dark:bg-slate-950 border-b border-slate-100 dark:border-slate-800/80 py-3 sm:py-3.5 shadow-2xs">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none text-xs touch-scroll">
@@ -7988,8 +7972,8 @@ function PatientSection({
         </div>
       )}
 
-      {/* ── Full-Width Doctor Results Grid (Responsive padding) ── */}
-      <div id="doctors-results-grid" className="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8 w-full max-w-full overflow-hidden">
+      {/* ── Full-Width Doctor Results Grid (Front & Center on Main Page + Directory) ── */}
+      <div id="doctors-results-grid" className="scroll-mt-24 max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8 w-full max-w-full overflow-hidden">
         {/* Active Filter Notification Bar */}
         {(selectedSpecialty !== 'All specialties' || selectedCondition || (isHomeView && searchTerm)) && (
           <div className="mb-6 p-3.5 sm:p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex flex-wrap items-center justify-between gap-3 shadow-2xs animate-fade-in">
@@ -8321,6 +8305,65 @@ function PatientSection({
           </>
         )}
       </div>
+
+      {/* ── Home Discovery Stack: Visual Specialties, Trust Bento, Walkthrough & FAQ ── */}
+      {isHomeView && (
+        <div id="home-filters-container" className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
+          <HomeVisualFilters
+            selectedSpecialty={selectedSpecialty}
+            selectedCondition={selectedCondition}
+            onSelectSpecialty={(spec) => {
+              if (selectedSpecialty.toLowerCase() === spec.toLowerCase()) {
+                setSelectedSpecialty('All specialties');
+                try { window.history.pushState({}, '', '/doctors'); } catch (_) { }
+              } else {
+                setSelectedSpecialty(spec);
+                setSelectedCondition('');
+                setSelectedConditionLabel('');
+                try {
+                  const slug = getSpecialtySlug(spec);
+                  window.history.pushState({}, '', `/doctors/${slug}`);
+                } catch (_) { }
+              }
+              scrollToResults();
+            }}
+            onSelectCondition={(condId, label) => {
+              if (selectedCondition.toLowerCase() === condId.toLowerCase()) {
+                setSelectedCondition('');
+                setSelectedConditionLabel('');
+              } else {
+                setSelectedCondition(condId);
+                setSelectedConditionLabel(label);
+                setSelectedSpecialty('All specialties');
+              }
+              scrollToResults();
+            }}
+            onViewAll={() => {
+              setSelectedSpecialty('All specialties');
+              setSelectedCondition('');
+              setSelectedConditionLabel('');
+              setSearchTerm('');
+              onSwitchRole?.('patient');
+            }}
+          />
+
+          <ClinicalTrustBento
+            doctorCount={doctors.length}
+            onExploreDoctors={scrollToResults}
+            onTrackSlip={() => (onSwitchRole ? onSwitchRole('track') : setShowTrack(true))}
+          />
+
+          <InteractiveBookingShowcase
+            onStartBooking={scrollToResults}
+            onTrackAppointment={() => (onSwitchRole ? onSwitchRole('track') : setShowTrack(true))}
+          />
+
+          <PatientFaqSection
+            onFindDoctors={scrollToResults}
+            onJoinDoctor={() => onSwitchRole?.('join-doctor')}
+          />
+        </div>
+      )}
 
       {/* ── AI Health Assistant Chatbot (Roman Urdu & English) ── */}
       <HealthChatbot

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ShieldCheck, Ticket, Sparkles, Tv, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Ticket, Sparkles, Tv, CheckCircle2, MapPin, ChevronDown, HelpCircle } from 'lucide-react';
 
 interface ShineBorderProps extends React.HTMLAttributes<HTMLDivElement> {
   borderWidth?: number;
@@ -306,6 +306,173 @@ export function ClinicalTrustBento({
           Check your live number &rarr;
         </p>
       </button>
+    </section>
+  );
+}
+
+const CLINIC_CORRIDORS = [
+  'DHQ Hospital Road',
+  'Al-Shifa (Ali) Hospital',
+  'RK Surgical & Aesthetic Clinic',
+  'Gillani Medical Center',
+  'Jinnah 2 Medical Complex',
+  'Circular Road Specialists',
+  'University Road Clinics',
+  'Cantt Dera Ismail Khan',
+];
+
+/**
+ * Infinite clinic corridor marquee adapted from Magic UI Marquee.
+ * Pauses on hover and collapses cleanly when reduced motion is enabled.
+ */
+export function ClinicLandmarksMarquee({
+  onSelectCorridor,
+}: {
+  onSelectCorridor?: (corridor: string) => void;
+}) {
+  return (
+    <div
+      aria-label="Covered clinics and hospital corridors in Dera Ismail Khan"
+      className="border-y border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-[#09111c]/90 backdrop-blur-sm py-3 overflow-hidden"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-4">
+        <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0">
+          <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+          Active Clinic Hubs
+        </span>
+        <div
+          className="group relative flex-1 overflow-hidden"
+          style={{
+            maskImage: 'linear-gradient(to right, transparent, black 6%, black 94%, transparent)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent, black 6%, black 94%, transparent)',
+          }}
+        >
+          <div className="flex w-max gap-3 animate-dik-marquee">
+            {[...CLINIC_CORRIDORS, ...CLINIC_CORRIDORS].map((place, idx) => (
+              <button
+                key={`${place}-${idx}`}
+                type="button"
+                onClick={() => onSelectCorridor?.(place)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-emerald-400 dark:hover:border-emerald-500 hover:text-emerald-800 dark:hover:text-emerald-300 transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                <span>{place}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const PATIENT_FAQS = [
+  {
+    question: 'Is booking an appointment on D.I. Khan Care really free?',
+    answer:
+      'Yes. Reserving your online queue token has zero advance charge or hidden platform fee. You pay the doctor’s listed consultation fee directly in cash at the clinic reception desk when you arrive.',
+  },
+  {
+    question: 'How does the live queue number & WhatsApp slip work?',
+    answer:
+      'As soon as you pick a slot and confirm your phone number, you receive a digital slip with your queue number and clinic Google Maps directions. The queue updates in real time alongside the clinic waiting room TV so you only arrive near your turn.',
+  },
+  {
+    question: 'Can I book an appointment for my parents or children?',
+    answer:
+      'Yes. Simply enter the patient’s full name and an active WhatsApp/mobile number during booking so their slip and live turn alerts reach your family phone.',
+  },
+  {
+    question: 'Are all listed specialists PMDC-verified?',
+    answer:
+      'Every specialist on D.I. Khan Care goes through PMDC credential, clinic location, and OPD timing verification before their public booking profile goes live.',
+  },
+];
+
+/**
+ * Clean single-open patient FAQ accordion adapted from Velora UI FAQ Accordion.
+ */
+export function PatientFaqSection({
+  onJoinDoctor,
+  onFindDoctors,
+}: {
+  onJoinDoctor?: () => void;
+  onFindDoctors?: () => void;
+}) {
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+
+  return (
+    <section
+      id="home-faq"
+      aria-label="Frequently asked questions"
+      className="my-10 sm:my-14 max-w-4xl mx-auto px-4 sm:px-6"
+    >
+      <div className="text-center mb-6 sm:mb-8">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200/80 dark:border-emerald-800/60 text-xs font-bold text-emerald-800 dark:text-emerald-300 mb-3">
+          <HelpCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+          Patient Questions
+        </span>
+        <h2
+          className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight"
+          style={{ fontFamily: 'Outfit, sans-serif' }}
+        >
+          Everything to know before your clinic visit
+        </h2>
+        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1.5 max-w-xl mx-auto">
+          Clear answers about online tokens, cash consultation fees, and live clinic tracking in Dera Ismail Khan.
+        </p>
+      </div>
+
+      <div className="rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#0f172a] divide-y divide-slate-100 dark:divide-slate-800/80 reflective-surface overflow-hidden">
+        {PATIENT_FAQS.map((item, idx) => {
+          const isOpen = openIndex === idx;
+          return (
+            <div key={item.question}>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setOpenIndex(isOpen ? null : idx)}
+                className="w-full px-5 sm:px-7 py-4 sm:py-5 text-left flex items-center justify-between gap-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
+              >
+                <span className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white leading-snug">
+                  {item.question}
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0 transition-transform duration-200 ${
+                    isOpen ? 'rotate-180 text-emerald-600 dark:text-emerald-400' : ''
+                  }`}
+                />
+              </button>
+              {isOpen && (
+                <div className="px-5 sm:px-7 pb-5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {item.answer}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+        {onFindDoctors && (
+          <button
+            type="button"
+            onClick={onFindDoctors}
+            className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-sm active:scale-[0.96] transition-[background-color,transform] cursor-pointer"
+          >
+            Browse Verified Doctors &rarr;
+          </button>
+        )}
+        {onJoinDoctor && (
+          <button
+            type="button"
+            onClick={onJoinDoctor}
+            className="px-5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold active:scale-[0.96] transition-[border-color,transform] cursor-pointer"
+          >
+            Are you a Doctor? Partner with us
+          </button>
+        )}
+      </div>
     </section>
   );
 }

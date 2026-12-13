@@ -17,6 +17,7 @@
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 84px;
     overflow-x: clip;
     max-width: 100vw;
     width: 100%;
@@ -1599,4 +1600,28 @@ html.dark .reflective-surface {
 .trust-wave-bar {
   transform-origin: bottom;
   animation: trust-wave-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes dik-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-dik-marquee {
+  animation: dik-marquee 34s linear infinite;
+}
+
+.group:hover .animate-dik-marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-dik-marquee {
+    animation: none !important;
+    transform: none !important;
+  }
 }

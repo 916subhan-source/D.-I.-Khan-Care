@@ -889,7 +889,7 @@ const KNOWN_SPECIALTY_SLUGS = [
 ];
 
 export default function App() {
-  const getTabFromUrl = (): 'home' | 'patient' | 'track' | 'loyalty' | 'join-doctor' | 'assistant' | 'doctor' | 'admin' => {
+  const getTabFromUrl = (): 'home' | 'patient' | 'track' | 'join-doctor' | 'assistant' | 'doctor' | 'admin' => {
     try {
       const pathname = window.location.pathname.toLowerCase().replace(/\/+$/, '');
       if (pathname === '/queue-display' || pathname === '/queue' || pathname === '/tv' || pathname.startsWith('/queue-display/')) return 'home';
@@ -913,26 +913,26 @@ export default function App() {
       if (pathname === '/doctor' || pathname === '/doctor-portal' || pathname === '/doctor-login') return 'doctor';
       if (pathname === '/assistant' || pathname.startsWith('/assistant/')) return 'assistant';
       if (pathname === '/track' || pathname.startsWith('/track/')) return 'track';
-      if (pathname === '/loyalty' || pathname.startsWith('/loyalty/')) return 'loyalty';
+      if (pathname === '/loyalty' || pathname.startsWith('/loyalty/')) return 'home';
       if (pathname === '/join-doctor' || pathname === '/join' || pathname.startsWith('/join-doctor/')) return 'join-doctor';
       if (pathname === '/home') return 'home';
 
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get('tab');
       if (tabParam === 'queue-display' || tabParam === 'queue' || tabParam === 'tv') return 'home';
-      if (tabParam === 'admin' || tabParam === 'doctor' || tabParam === 'assistant' || tabParam === 'track' || tabParam === 'loyalty' || tabParam === 'join-doctor' || tabParam === 'patient' || tabParam === 'home') {
+      if (tabParam === 'admin' || tabParam === 'doctor' || tabParam === 'assistant' || tabParam === 'track' || tabParam === 'join-doctor' || tabParam === 'patient' || tabParam === 'home') {
         return tabParam as any;
       }
       const hash = window.location.hash.replace('#', '').replace(/^\/+/, '').toLowerCase();
       if (hash === 'queue-display' || hash === 'queue' || hash === 'tv') return 'home';
-      if (hash === 'admin' || hash === 'doctor' || hash === 'assistant' || hash === 'track' || hash === 'loyalty' || hash === 'join-doctor' || hash === 'doctors' || hash === 'home') {
+      if (hash === 'admin' || hash === 'doctor' || hash === 'assistant' || hash === 'track' || hash === 'join-doctor' || hash === 'doctors' || hash === 'home') {
         return hash === 'doctors' ? 'patient' : hash as any;
       }
     } catch (_) { }
     return 'home';
   };
 
-  const [activeTab, setActiveTab] = useState<'home' | 'patient' | 'track' | 'loyalty' | 'join-doctor' | 'assistant' | 'doctor' | 'admin'>(getTabFromUrl);
+  const [activeTab, setActiveTab] = useState<'home' | 'patient' | 'track' | 'join-doctor' | 'assistant' | 'doctor' | 'admin'>(getTabFromUrl);
   const [navResetTrigger, setNavResetTrigger] = useState<number>(0);
   const [openTrackTrigger, setOpenTrackTrigger] = useState(0);
   const [showStaffModal, setShowStaffModal] = useState(false);
@@ -1097,7 +1097,7 @@ export default function App() {
   }, []);
 
   // Sync tab with browser URL history
-  const handleSwitchRole = (newRole: 'home' | 'patient' | 'assistant' | 'doctor' | 'admin' | 'track' | 'loyalty' | 'join-doctor') => {
+  const handleSwitchRole = (newRole: 'home' | 'patient' | 'assistant' | 'doctor' | 'admin' | 'track' | 'join-doctor') => {
     setActiveTab(newRole as any);
     setNavResetTrigger(prev => prev + 1);
     setShowMobileNav(false);
@@ -1108,10 +1108,9 @@ export default function App() {
         : newRole === 'doctor' ? '/doctor'
           : newRole === 'assistant' ? '/assistant'
             : newRole === 'track' ? '/track'
-              : newRole === 'loyalty' ? '/loyalty'
-                : newRole === 'join-doctor' ? '/join-doctor'
-                  : newRole === 'patient' ? '/doctors'
-                    : '/';
+              : newRole === 'join-doctor' ? '/join-doctor'
+                : newRole === 'patient' ? '/doctors'
+                  : '/';
       if (window.location.pathname.toLowerCase().replace(/\/+$/, '') !== targetPath.replace(/\/+$/, '')) {
         window.history.pushState(null, '', targetPath);
       }
@@ -1252,19 +1251,6 @@ export default function App() {
               Find a doctor
             </button>
             <button
-              onClick={() => handleSwitchRole('loyalty')}
-              className={`px-3.5 py-1.5 text-[13px] font-semibold rounded-full transition-[background-color,color,box-shadow] duration-150 whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${activeTab === 'loyalty'
-                ? 'text-amber-950 dark:text-amber-300 bg-white dark:bg-slate-900 shadow-[0_1px_4px_rgba(15,23,42,0.08)] ring-1 ring-amber-400/40'
-                : 'text-slate-700 dark:text-slate-300 hover:text-amber-900 dark:hover:text-amber-200 hover:bg-white/60 dark:hover:bg-slate-700/60'
-                }`}
-            >
-              <CreditCard className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
-              <span>Loyalty Card</span>
-              <span className="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                Discounts
-              </span>
-            </button>
-            <button
               onClick={() => handleSwitchRole('join-doctor')}
               className={`px-3.5 py-1.5 text-[13px] font-semibold rounded-full transition-[background-color,color,box-shadow] duration-150 whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${activeTab === 'join-doctor'
                 ? 'text-emerald-900 dark:text-emerald-300 bg-white dark:bg-slate-900 shadow-[0_1px_4px_rgba(15,23,42,0.08)] ring-1 ring-emerald-500/30'
@@ -1289,13 +1275,6 @@ export default function App() {
               className={`px-3 py-1.5 text-xs font-semibold rounded-full transition-colors duration-150 whitespace-nowrap cursor-pointer ${activeTab === 'patient' ? 'text-teal-900 bg-emerald-50' : 'text-slate-600 hover:text-slate-900'}`}
             >
               Find a doctor
-            </button>
-            <button
-              onClick={() => handleSwitchRole('loyalty')}
-              className={`px-2.5 py-1.5 text-xs font-semibold rounded-full transition-colors duration-150 whitespace-nowrap cursor-pointer flex items-center gap-1 ${activeTab === 'loyalty' ? 'text-amber-900 bg-amber-50' : 'text-slate-700 hover:text-amber-900'}`}
-            >
-              <CreditCard className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
-              <span>Loyalty</span>
             </button>
             <button
               onClick={() => handleSwitchRole('join-doctor')}
@@ -1389,15 +1368,6 @@ export default function App() {
                 >
                   <Clock className="w-4 h-4 text-clinic-700 dark:text-emerald-400" />
                   <span>Track appointment</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSwitchRole('loyalty')}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-left transition-all cursor-pointer ${activeTab === 'loyalty' ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200 font-bold border border-amber-300 dark:border-amber-700' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'}`}
-                >
-                  <CreditCard className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                  <span>Loyalty Card</span>
-                  <span className="ml-auto text-[10px] font-black uppercase tracking-wider px-1.5 py-0.2 rounded bg-amber-200 dark:bg-amber-400/20 text-amber-950 dark:text-amber-200">Discounts</span>
                 </button>
                 <button
                   type="button"
@@ -1511,11 +1481,6 @@ export default function App() {
       <main className="flex-1 pb-20 md:pb-0 dark:bg-[#080d14] overflow-x-clip w-full max-w-full">
         {activeTab === 'track' ? (
           <TrackAppointmentSection onBackToDirectory={() => handleSwitchRole('home')} />
-        ) : activeTab === 'loyalty' ? (
-          <LoyaltyCardSection
-            onBackToDirectory={() => handleSwitchRole('home')}
-            onBookDoctor={() => handleSwitchRole('patient')}
-          />
         ) : activeTab === 'join-doctor' ? (
           <JoinAsDoctorSection
             onBackToDirectory={() => handleSwitchRole('home')}
@@ -1564,7 +1529,6 @@ export default function App() {
                 <button onClick={() => handleSwitchRole('home')} className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer">Home</button>
                 <button onClick={() => handleSwitchRole('patient')} className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer">Find a Doctor</button>
                 <button onClick={() => handleSwitchRole('track')} className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer">Track Appointment</button>
-                <button onClick={() => handleSwitchRole('loyalty')} className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors cursor-pointer">VIP Loyalty Card</button>
               </div>
             </div>
 
@@ -5096,25 +5060,22 @@ function DoctorProfileAndBookingView({
                           </p>
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (doctor.loyalty_card_enabled) {
-                            window.history.pushState({}, '', `/loyalty?doctor_id=${doctor.id}`);
-                          }
-                          onSwitchRole?.('loyalty' as any);
-                        }}
-                        className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition shadow-xs cursor-pointer flex items-center gap-1"
-                      >
-                        <span>Apply for Card</span>
-                        <span>&rarr;</span>
-                      </button>
+                      {doctor.loyalty_card_image_url && (
+                        <button
+                          type="button"
+                          onClick={() => setExpandedLoyaltyCardImage(doctor.loyalty_card_image_url!)}
+                          className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition shadow-xs cursor-pointer flex items-center gap-1"
+                        >
+                          <span>View Card</span>
+                          <span>&rarr;</span>
+                        </button>
+                      )}
                     </div>
                     {doctor.loyalty_card_image_url && (
                       <div
-                        onClick={() => onSwitchRole?.('loyalty' as any)}
+                        onClick={() => setExpandedLoyaltyCardImage(doctor.loyalty_card_image_url || null)}
                         className="cursor-pointer group relative inline-block max-w-sm rounded-xl overflow-hidden border border-amber-300 shadow-sm"
-                        title="Click to view details and apply for VIP card"
+                        title="Click to preview VIP card"
                       >
                         <img
                           src={doctor.loyalty_card_image_url}
@@ -5122,7 +5083,7 @@ function DoctorProfileAndBookingView({
                           className="w-full object-contain transition-transform duration-300 group-hover:scale-105"
                         />
                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 text-white text-xs font-bold">
-                          View Details &amp; Apply &rarr;
+                          Preview Card &rarr;
                         </div>
                       </div>
                     )}
@@ -7225,8 +7186,6 @@ function PatientSection({
   useEffect(() => {
     if (activeTab === 'track') {
       document.title = 'D.I. Khan Care — Track Doctor Appointment & Live Queue Token';
-    } else if (activeTab === 'loyalty') {
-      document.title = 'D.I. Khan Care — VIP Healthcare Loyalty Card & Discounts';
     } else if (activeTab === 'join-doctor') {
       document.title = 'D.I. Khan Care — Join As Doctor or Clinic Partner';
     } else if (!selectedSpecialty || selectedSpecialty === 'All specialties') {

@@ -1170,15 +1170,7 @@ if os.path.exists(frontend_dist) and os.path.isdir(os.path.join(frontend_dist, "
                 return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
 
             if normalized_path == "loyalty" or normalized_path.startswith("loyalty/"):
-                html = _inject_seo_page(
-                    html,
-                    title="VIP Healthcare Loyalty Card & Discounts — D.I. Khan Care",
-                    desc="Get instant discounts on doctor consultations with D.I. Khan Care VIP Healthcare Loyalty Card across partner clinics in Dera Ismail Khan.",
-                    keywords="vip health card di khan, doctor discount card dera ismail khan, clinic loyalty card di khan",
-                    canonical_url="https://dikhancare.io/loyalty",
-                    ssr_inner_html='<main><h1>VIP Healthcare Loyalty Card</h1><p>Apply for partner clinic consultation discounts across D.I. Khan.</p></main>',
-                )
-                return HTMLResponse(content=html, headers={"Cache-Control": "no-cache, must-revalidate"})
+                return RedirectResponse(url="https://dikhancare.io/", status_code=302)
 
             if normalized_path in ("join-doctor", "join", "doctor-join"):
                 html = _inject_seo_page(

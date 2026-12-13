@@ -920,34 +920,36 @@
   will-change: transform, opacity;
 }
 
-/* 2.5D Doctor & Specialist Card Floating Lift */
+/* 2.5D Doctor & Specialist Card Floating Lift (hover-only to avoid sticky mobile taps) */
 .card-float-lift {
   transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
-  will-change: transform, box-shadow;
 }
 
-.card-float-lift:hover {
-  transform: translateY(-7px) scale(1.008);
-  box-shadow: 0 20px 35px -10px rgba(15, 118, 110, 0.16), 0 8px 16px -4px rgba(0, 0, 0, 0.04);
-}
+@media (hover: hover) {
+  .card-float-lift:hover {
+    transform: translateY(-6px) scale(1.006);
+    box-shadow: 0 20px 35px -10px rgba(15, 118, 110, 0.16), 0 8px 16px -4px rgba(0, 0, 0, 0.04);
+  }
 
-html.dark .card-float-lift:hover {
-  box-shadow: 0 20px 40px -10px rgba(16, 185, 129, 0.22), 0 8px 16px -4px rgba(0, 0, 0, 0.5);
+  html.dark .card-float-lift:hover {
+    box-shadow: 0 20px 40px -10px rgba(16, 185, 129, 0.22), 0 8px 16px -4px rgba(0, 0, 0, 0.5);
+  }
 }
 
 /* Visual Filter Pod Floating Elevation */
 .pod-float-lift {
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
-  will-change: transform, box-shadow;
 }
 
-.pod-float-lift:hover {
-  transform: translateY(-6px) scale(1.025);
-  box-shadow: 0 16px 30px -8px rgba(15, 118, 110, 0.15), 0 4px 10px -2px rgba(0, 0, 0, 0.04);
-}
+@media (hover: hover) {
+  .pod-float-lift:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 16px 30px -8px rgba(15, 118, 110, 0.15), 0 4px 10px -2px rgba(0, 0, 0, 0.04);
+  }
 
-html.dark .pod-float-lift:hover {
-  box-shadow: 0 16px 30px -8px rgba(16, 185, 129, 0.2), 0 4px 10px -2px rgba(0, 0, 0, 0.4);
+  html.dark .pod-float-lift:hover {
+    box-shadow: 0 16px 30px -8px rgba(16, 185, 129, 0.2), 0 4px 10px -2px rgba(0, 0, 0, 0.4);
+  }
 }
 
 /* Staggered entrance animations & scroll reveal delays */
@@ -1507,9 +1509,94 @@ html.dark [class*="hover:bg-emerald-100"]:hover {
 @media (prefers-reduced-motion: reduce) {
   .expandable-grid,
   .expandable-inner,
-  .interactive-card {
+  .interactive-card,
+  .animate-ecg-sweep,
+  .trust-wave-bar {
     transition: none !important;
     animation: none !important;
     transform: none !important;
   }
+}
+
+/* ─── MCP-Grounded Clinical Color Tokens, Specular Rims & Studio Atmosphere ─── */
+:root {
+  --dik-surface: #ffffff;
+  --dik-surface-muted: #f6faf8;
+  --dik-rim: rgba(15, 118, 110, 0.11);
+  --dik-rim-highlight: rgba(255, 255, 255, 0.88);
+  --dik-hero-mesh: radial-gradient(120% 95% at 12% 8%, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0) 52%),
+    radial-gradient(90% 80% at 88% 15%, rgba(14, 165, 233, 0.10) 0%, rgba(14, 165, 233, 0) 55%),
+    linear-gradient(135deg, #ecf7f2 0%, #f4faf8 48%, #ebf5f9 100%);
+}
+
+html.dark {
+  --dik-surface: #0f172a;
+  --dik-surface-muted: #080d14;
+  --dik-rim: rgba(255, 255, 255, 0.08);
+  --dik-rim-highlight: rgba(255, 255, 255, 0.12);
+  --dik-hero-mesh: radial-gradient(110% 90% at 15% 10%, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0) 50%),
+    radial-gradient(90% 80% at 86% 18%, rgba(20, 184, 166, 0.14) 0%, rgba(20, 184, 166, 0) 55%),
+    linear-gradient(135deg, #061214 0%, #071317 52%, #080f18 100%);
+}
+
+.hero-studio-mesh {
+  background: var(--dik-hero-mesh);
+}
+
+.reflective-surface {
+  box-shadow:
+    inset 0 1px 0 var(--dik-rim-highlight),
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 28px -12px rgba(15, 118, 110, 0.12);
+}
+
+html.dark .reflective-surface {
+  box-shadow:
+    inset 0 1px 0 var(--dik-rim-highlight),
+    0 14px 32px -14px rgba(0, 0, 0, 0.72);
+}
+
+@keyframes magic-shine {
+  0% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+  100% {
+    background-position: 0% 0%;
+  }
+}
+
+@keyframes ecg-sweep {
+  0% {
+    stroke-dashoffset: 620;
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.45;
+  }
+}
+
+.animate-ecg-sweep {
+  stroke-dasharray: 150 470;
+  animation: ecg-sweep 4.2s linear infinite;
+}
+
+@keyframes trust-wave-pulse {
+  0%, 100% {
+    transform: scaleY(0.72);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.trust-wave-bar {
+  transform-origin: bottom;
+  animation: trust-wave-pulse 2.2s ease-in-out infinite;
 }

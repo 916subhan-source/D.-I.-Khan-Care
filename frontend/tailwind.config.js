@@ -59,14 +59,14 @@ export default {
       },
       borderRadius: {
         'none': '0px',
-        'sm': '2px',
-        'DEFAULT': '3px',
-        'md': '4px',
-        'lg': '5px',
-        'xl': '6px',
-        '2xl': '6px',
-        '3xl': '8px',
-        '4xl': '8px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '14px',
+        '2xl': '18px',
+        '3xl': '24px',
+        '4xl': '28px',
         'full': '9999px',
       },
       boxShadow: {
@@ -89,6 +89,7 @@ export default {
         'pulse-dot': 'pulse-dot 2s ease-in-out infinite',
         'fade-in': 'fade-in 0.2s ease-out',
         'slide-up': 'slide-up 0.3s ease-out',
+        'shine': 'magic-shine var(--duration, 14s) infinite linear',
       },
       keyframes: {
         'pulse-dot': {
@@ -102,6 +103,11 @@ export default {
         'slide-up': {
           from: { opacity: '0', transform: 'translateY(8px)' },
           to: { opacity: '1', transform: 'translateY(0)' },
+        },
+        'magic-shine': {
+          '0%': { backgroundPosition: '0% 0%' },
+          '50%': { backgroundPosition: '100% 100%' },
+          '100%': { backgroundPosition: '0% 0%' },
         },
       },
     },

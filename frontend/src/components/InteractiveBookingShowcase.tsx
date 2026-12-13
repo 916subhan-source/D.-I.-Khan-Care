@@ -23,6 +23,7 @@ import {
   Check
 } from 'lucide-react';
 import { playButtonClickSound } from '../utils/sound';
+import { ShineBorder } from './MotionEffects';
 
 interface InteractiveBookingShowcaseProps {
   onStartBooking?: () => void;
@@ -333,8 +334,9 @@ export function InteractiveBookingShowcase({
   return (
     <section
       ref={containerRef}
-      className="relative my-8 sm:my-14 overflow-hidden rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-gradient-to-b from-white via-slate-50/70 to-emerald-50/30 dark:from-slate-900 dark:via-[#071317] dark:to-slate-950 shadow-xl dark:shadow-2xl"
+      className="relative my-8 sm:my-14 overflow-hidden rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-gradient-to-b from-white via-slate-50/70 to-emerald-50/30 dark:from-slate-900 dark:via-[#071317] dark:to-slate-950 reflective-surface"
     >
+      <ShineBorder borderWidth={1.25} duration={16} shineColor={['#10b981', '#14b8a6', '#38bdf8']} className="opacity-50" />
       {/* Decorative Technical Blueprint Background Grid Pattern */}
       <div
         className="absolute inset-0 pointer-events-none opacity-40 dark:opacity-25"
@@ -461,7 +463,7 @@ export function InteractiveBookingShowcase({
 
         {/* ── Right Column: Continuous Fluid Sliding Mockup Screen with Large Animated Cursor ── */}
         <div className="lg:col-span-7">
-          <div className="relative rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-2xl overflow-hidden transition-all duration-500">
+          <div className="relative rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md reflective-surface overflow-hidden transition-transform duration-500">
             {/* macOS Browser Window Header */}
             <div className="px-4 py-3 bg-slate-100/90 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700/80 flex items-center justify-between gap-3">
               {/* Traffic light window controls */}

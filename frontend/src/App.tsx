@@ -7971,16 +7971,33 @@ function PatientSection({
       {/* ── Full-Width Doctor Results Grid (Front & Center on Main Page + Directory) ── */}
       <div id="doctors-results-grid" className="scroll-mt-24 max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8 w-full max-w-full overflow-hidden">
         {/* Active Filter Notification Bar */}
-        {(selectedSpecialty !== 'All specialties' || selectedCondition || (isHomeView && searchTerm)) && (
+        {(selectedSpecialty !== 'All specialties' || selectedCondition || (isHomeView && searchTerm) || quickFilter !== 'all' || selectedLocality !== 'All D.I. Khan' || selectedShift !== 'Any shift') && (
           <div className="mb-6 p-3.5 sm:p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex flex-wrap items-center justify-between gap-3 shadow-2xs animate-fade-in">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse" />
               <span className="text-xs sm:text-sm font-bold text-emerald-950 dark:text-emerald-200">
-                {selectedSpecialty !== 'All specialties'
-                  ? `Specialty: ${selectedSpecialty}`
-                  : selectedCondition
-                    ? `Condition: ${selectedConditionLabel || selectedCondition}`
-                    : `Search: "${searchTerm}"`}
+                {[
+                  selectedSpecialty !== 'All specialties' ? `Specialty: ${selectedSpecialty}` : '',
+                  selectedCondition ? `Condition: ${selectedConditionLabel || selectedCondition}` : '',
+                  isHomeView && searchTerm ? `Search: "${searchTerm}"` : '',
+                  selectedLocality !== 'All D.I. Khan' ? `Area: ${selectedLocality}` : '',
+                  selectedShift !== 'Any shift' ? `Shift: ${selectedShift}` : '',
+                  quickFilter !== 'all'
+                    ? quickFilter === 'today'
+                      ? 'Filter: Available Today'
+                      : quickFilter === 'top_rated'
+                        ? 'Filter: Featured Specialists'
+                        : quickFilter === 'fee_under_1500'
+                          ? 'Filter: Fee ≤ Rs. 1,500'
+                          : quickFilter === 'female'
+                            ? 'Filter: Female Doctors'
+                            : quickFilter === 'circular_road'
+                              ? 'Filter: Circular Road'
+                              : quickFilter === 'cantt'
+                                ? 'Filter: Cantt'
+                                : `Filter: ${quickFilter}`
+                    : ''
+                ].filter(Boolean).join(' · ')}
               </span>
               <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
                 &bull; {sortedDoctors.length} matching doctor{sortedDoctors.length === 1 ? '' : 's'}
@@ -7992,6 +8009,9 @@ function PatientSection({
                 setSelectedSpecialty('All specialties');
                 setSelectedCondition('');
                 setSelectedConditionLabel('');
+                setSelectedLocality('All D.I. Khan');
+                setSelectedShift('Any shift');
+                setQuickFilter('all');
                 setSearchTerm('');
               }}
               className="px-3 py-1 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-lg border border-slate-200 dark:border-slate-700 shadow-2xs flex items-center gap-1 cursor-pointer transition-colors"
@@ -8272,25 +8292,38 @@ function PatientSection({
                   👨‍⚕️
                 </div>
                 <h3 className="font-extrabold text-slate-900 dark:text-white text-lg sm:text-xl mb-1.5" style={{ fontFamily: 'Outfit,sans-serif' }}>
-                  {selectedSpecialty !== 'All specialties'
-                    ? `PMDC ${selectedSpecialty === 'Gynaecologist' ? 'Gynecologist' : selectedSpecialty} Onboarding in D.I. Khan`
-                    : 'Doctor Directory Updating'}
+                  {doctors.length > 0
+                    ? selectedSpecialty !== 'All specialties'
+                      ? `No ${selectedSpecialty === 'Gynaecologist' ? 'Gynecologist' : selectedSpecialty}s match right now`
+                      : quickFilter === 'today'
+                        ? 'No Live OPD Slots Scheduled for Today'
+                        : 'No Matching Doctors Found'
+                    : 'Doctor Directory Temporarily Unavailable'}
                 </h3>
                 <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm max-w-md mx-auto leading-relaxed">
-                  {selectedSpecialty !== 'All specialties'
-                    ? `PMDC-verified ${selectedSpecialty === 'Gynaecologist' ? 'Gynecologist' : selectedSpecialty} consultants are being added to our Dera Ismail Khan schedule. View all verified doctors or register your clinic.`
-                    : 'Verified specialist doctors across Dera Ismail Khan are currently being onboarded. Check back shortly or register your clinic with our verified network.'}
+                  {doctors.length > 0
+                    ? `${doctors.length} verified specialist${doctors.length === 1 ? ' is' : 's are'} available in our Dera Ismail Khan directory. Clear active filters to browse all specialists and upcoming shifts.`
+                    : 'Could not reach the clinic directory server just now. Tap Refresh Directory to try again, or register your clinic with our verified network.'}
                 </p>
                 <div className="flex items-center justify-center gap-3 mt-5 flex-wrap">
                   <button
-                    onClick={() => { setSelectedLocality('All D.I. Khan'); setSelectedShift('Any shift'); setSelectedSpecialty('All specialties'); setQuickFilter('all'); setSearchTerm(''); }}
-                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                    onClick={() => {
+                      setSelectedLocality('All D.I. Khan');
+                      setSelectedShift('Any shift');
+                      setSelectedSpecialty('All specialties');
+                      setSelectedCondition('');
+                      setSelectedConditionLabel('');
+                      setQuickFilter('all');
+                      setSearchTerm('');
+                      if (doctors.length === 0) fetchDoctors();
+                    }}
+                    className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-sm transition-all cursor-pointer"
                   >
-                    Refresh Directory
+                    {doctors.length > 0 ? `Show All ${doctors.length} Doctors` : 'Refresh Directory'}
                   </button>
                   <button
-                    onClick={() => onSwitchRole?.('doctor' as any)}
-                    className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-sm transition-all cursor-pointer flex items-center gap-1"
+                    onClick={() => onSwitchRole?.('join-doctor')}
+                    className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1"
                   >
                     <span>Register as Doctor</span>
                     <span>&rarr;</span>

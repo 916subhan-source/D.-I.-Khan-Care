@@ -20,6 +20,11 @@ One Dart codebase compiles into 3 distinct Play Store applications via `--dart-d
 
 ## Building for Google Play Store
 GitHub Actions (`.github/workflows/build-apk.yml`) builds all 3 `.aab` bundles and `.apk` installers in parallel:
-- `flutter build appbundle --release --dart-define=APP_ROLE=patient`
-- `flutter build appbundle --release --dart-define=APP_ROLE=doctor`
-- `flutter build appbundle --release --dart-define=APP_ROLE=assistant`
+- `flutter build appbundle --release --dart-define=APP_ROLE=patient` (`DIK Care`, `io.dikhancare.app`)
+- `flutter build appbundle --release --dart-define=APP_ROLE=doctor` (`DIK Doctor`, `io.dikhancare.doctor`)
+- `flutter build appbundle --release --dart-define=APP_ROLE=assistant` (`DIK Assist`, `io.dikhancare.assistant`)
+
+## Play Console Compliance URLs
+- Privacy Policy: `https://dikhancare.io/privacy-policy`
+- Account & Data Deletion: `https://dikhancare.io/delete-account`
+- Terms of Service: `https://dikhancare.io/terms`

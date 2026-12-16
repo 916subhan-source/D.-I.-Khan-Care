@@ -791,39 +791,60 @@ async def dynamic_sitemap():
             return FileResponse(sitemap_path, media_type="application/xml; charset=utf-8")
         return Response(content='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>', media_type="application/xml; charset=utf-8")
 
-@app.get("/privacy-policy", response_class=HTMLResponse)
-@app.get("/privacy", response_class=HTMLResponse)
-async def privacy_policy_page():
-    """Standalone crawlable Privacy Policy page required by Google Play Console."""
-    html_content = """<!doctype html>
+def _render_legal_page(title: str, canonical_url: str, heading: str, body_html: str) -> HTMLResponse:
+    """Render a standalone, crawlable legal HTML page for web and Google Play Console."""
+    html_content = f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Privacy Policy — D.I. Khan Care</title>
-  <link rel="canonical" href="https://dikhancare.io/privacy-policy" />
+  <title>{title} — D.I. Khan Care</title>
+  <link rel="canonical" href="{canonical_url}" />
   <style>
-    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.65; color: #0f172a; background: #f8fafc; margin: 0; padding: 24px 16px; }
-    .card { max-width: 760px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 32px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05); }
-    h1 { color: #0f766e; margin-top: 0; font-size: 26px; }
-    h2 { color: #1e293b; font-size: 17px; margin-top: 24px; }
-    p, li { color: #334155; font-size: 15px; }
-    .badge { display: inline-block; background: #ccfbf1; color: #115e59; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
-    .btn { display: inline-block; margin-top: 20px; background: #0d9488; color: #ffffff; text-decoration: none; font-weight: 600; padding: 10px 18px; border-radius: 10px; font-size: 14px; }
+    body {{ font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.65; color: #0f172a; background: #f8fafc; margin: 0; padding: 24px 16px; }}
+    .card {{ max-width: 760px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 32px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05); }}
+    h1 {{ color: #0f766e; margin-top: 0; font-size: 26px; }}
+    h2 {{ color: #1e293b; font-size: 17px; margin-top: 24px; }}
+    p, li {{ color: #334155; font-size: 15px; }}
+    code {{ background: #f1f5f9; padding: 2px 6px; border-radius: 6px; font-size: 13px; }}
+    .badge {{ display: inline-block; background: #ccfbf1; color: #115e59; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }}
+    .nav {{ display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; align-items: center; }}
+    .btn {{ display: inline-block; background: #0d9488; color: #ffffff; text-decoration: none; font-weight: 600; padding: 10px 18px; border-radius: 10px; font-size: 14px; }}
+    .link {{ color: #0f766e; font-weight: 600; font-size: 14px; text-decoration: none; }}
   </style>
 </head>
 <body>
   <div class="card">
     <span class="badge">D.I. Khan Care &bull; Official Healthcare Portal</span>
-    <h1>Privacy Policy</h1>
-    <p><strong>Effective Date:</strong> November 2026<br />
-       <strong>Application:</strong> D.I. Khan Care (Package ID: <code>io.dikhancare.app</code>)<br />
+    <h1>{heading}</h1>
+    {body_html}
+    <div class="nav">
+      <a class="btn" href="https://dikhancare.io/">Return to D.I. Khan Care</a>
+      <a class="link" href="https://dikhancare.io/privacy-policy">Privacy Policy</a>
+      <a class="link" href="https://dikhancare.io/delete-account">Account &amp; Data Deletion</a>
+      <a class="link" href="https://dikhancare.io/terms">Terms of Service</a>
+    </div>
+  </div>
+</body>
+</html>"""
+    return HTMLResponse(content=html_content, headers={"Cache-Control": "no-cache, must-revalidate"})
+
+
+@app.api_route("/privacy-policy", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/privacy", methods=["GET", "HEAD"], response_class=HTMLResponse)
+async def privacy_policy_page():
+    """Standalone crawlable Privacy Policy page required by Google Play Console for all 3 apps."""
+    body_html = """<p><strong>Effective Date:</strong> November 2026 (Updated December 2026)<br />
+       <strong>Applications Covered:</strong><br />
+       &bull; <strong>DIK Care / D.I. Khan Care</strong> (Package ID: <code>io.dikhancare.app</code>)<br />
+       &bull; <strong>D.I. Khan Care Doctor</strong> (Package ID: <code>io.dikhancare.doctor</code>)<br />
+       &bull; <strong>D.I. Khan Care Assistant</strong> (Package ID: <code>io.dikhancare.assistant</code>)<br />
        <strong>Website:</strong> <a href="https://dikhancare.io">https://dikhancare.io</a></p>
-    <p>D.I. Khan Care ("we", "our", or "us") is committed to protecting the privacy and confidentiality of patients, doctors, and clinic staff using our web portal and Android mobile application in Dera Ismail Khan, Pakistan.</p>
+    <p>D.I. Khan Care ("we", "our", or "us") is committed to protecting the privacy and confidentiality of patients, doctors, and clinic staff using our web portal and Android mobile applications in Dera Ismail Khan, Pakistan.</p>
     <h2>1. Information We Collect</h2>
     <ul>
       <li><strong>Patient Appointment Details:</strong> Full name, mobile/WhatsApp phone number, optional email address, selected doctor, and appointment time slot strictly for issuing digital queue tokens and sending booking confirmations or reminders.</li>
-      <li><strong>Staff &amp; Doctor Accounts:</strong> Verified medical credentials (PMDC registration details), clinic address, timings, and login credentials for doctors, assistants, and administrators.</li>
+      <li><strong>Staff &amp; Doctor Accounts:</strong> Verified medical credentials (PMDC registration details), clinic address, timings, and login credentials for doctors, clinic reception assistants, and administrators.</li>
       <li><strong>No Unnecessary Device Permissions:</strong> We do not track background GPS location, read personal contacts, or sell user analytics to advertising networks.</li>
     </ul>
     <h2>2. How We Use Information</h2>
@@ -831,19 +852,68 @@ async def privacy_policy_page():
     <h2>3. Data Sharing &amp; Confidentiality</h2>
     <p>We do <strong>not</strong> sell, rent, or trade your personal or medical data to third parties or marketers. Appointment details are shared only with the chosen doctor's clinic reception to manage your consultation.</p>
     <h2>4. Data Security &amp; Deletion Requests</h2>
-    <p>All traffic between the mobile application and our servers is encrypted via HTTPS/TLS, and staff passwords are securely hashed. Patients or staff may request deletion of their appointment records or account data at any time by contacting us:</p>
+    <p>All traffic between our Android applications and servers is encrypted via HTTPS/TLS, and staff passwords are securely hashed. Patients, doctors, or clinic assistants may request deletion of their account or appointment records at any time via our dedicated <a href="https://dikhancare.io/delete-account">Account &amp; Data Deletion page</a> or by contacting us:</p>
     <ul>
       <li><strong>Phone / WhatsApp Support:</strong> +92 370 0593073</li>
       <li><strong>Email:</strong> ncpa.cpl@yahoomail.com</li>
     </ul>
     <p>Verified deletion requests are processed within 7 business days.</p>
     <h2>5. Medical Emergency Disclaimer</h2>
-    <p>D.I. Khan Care manages scheduled outpatient consultations only and does not provide emergency medical services. In an emergency, call Rescue 1122 or visit the nearest hospital emergency department immediately.</p>
-    <a class="btn" href="https://dikhancare.io/">Return to D.I. Khan Care</a>
-  </div>
-</body>
-</html>"""
-    return HTMLResponse(content=html_content, headers={"Cache-Control": UI_CACHE_CONTROL})
+    <p>D.I. Khan Care manages scheduled outpatient consultations only and does not provide emergency medical services. In an emergency, call Rescue 1122 or visit the nearest hospital emergency department immediately.</p>"""
+    return _render_legal_page(
+        title="Privacy Policy",
+        canonical_url="https://dikhancare.io/privacy-policy",
+        heading="Privacy Policy",
+        body_html=body_html,
+    )
+
+
+@app.api_route("/delete-account", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/account-deletion", methods=["GET", "HEAD"], response_class=HTMLResponse)
+async def delete_account_page():
+    """Standalone Account & Data Deletion request page required by Google Play Data Safety."""
+    body_html = """<p><strong>Applies to:</strong> DIK Care (<code>io.dikhancare.app</code>), D.I. Khan Care Doctor (<code>io.dikhancare.doctor</code>), and D.I. Khan Care Assistant (<code>io.dikhancare.assistant</code>).</p>
+    <p>Patients, verified doctors, and clinic reception assistants can request deletion of their D.I. Khan Care account and associated personal data at any time.</p>
+    <h2>How to Request Deletion</h2>
+    <ol>
+      <li>Contact our support desk via <strong>WhatsApp / Phone</strong> at <strong>+92 370 0593073</strong> or by <strong>Email</strong> at <strong>ncpa.cpl@yahoomail.com</strong>.</li>
+      <li>Include your registered <strong>full name</strong>, <strong>mobile/WhatsApp number</strong> (or staff login email), and whether you want your appointment history, staff account, or doctor profile removed.</li>
+      <li>After confirming ownership via your registered phone or email, we permanently process the deletion within <strong>7 business days</strong>.</li>
+    </ol>
+    <h2>What Data Is Deleted vs. Retained</h2>
+    <ul>
+      <li><strong>Deleted:</strong> Patient contact details (name, phone number, email), doctor/assistant login credentials, profile details, and associated booking notes.</li>
+      <li><strong>Retained (if required by clinic accounting):</strong> Non-personal clinic token counts or anonymized cash payment audit totals required for hospital reconciliation.</li>
+    </ul>"""
+    return _render_legal_page(
+        title="Account & Data Deletion",
+        canonical_url="https://dikhancare.io/delete-account",
+        heading="Account &amp; Data Deletion",
+        body_html=body_html,
+    )
+
+
+@app.api_route("/terms", methods=["GET", "HEAD"], response_class=HTMLResponse)
+@app.api_route("/terms-of-service", methods=["GET", "HEAD"], response_class=HTMLResponse)
+async def terms_of_service_page():
+    """Standalone crawlable Terms of Service page for web and Google Play Store listings."""
+    body_html = """<p>Welcome to <strong>D.I. Khan Care</strong>. By using our web portal or Android applications (<code>io.dikhancare.app</code>, <code>io.dikhancare.doctor</code>, <code>io.dikhancare.assistant</code>), you agree to the following terms:</p>
+    <h2>1. 100% Free Token Booking</h2>
+    <p>Generating an outpatient appointment token through D.I. Khan Care is free of charge. No online deposit or credit card payment is required.</p>
+    <h2>2. Cash Payment at Clinic Arrival</h2>
+    <p>Doctor consultation fees are settled directly in cash at the clinic or hospital reception desk when you arrive for your consultation.</p>
+    <h2>3. Clinic Timings &amp; Queue Order</h2>
+    <p>Token numbers and estimated shift times help reduce waiting room crowding, though clinic emergencies or ongoing procedures may affect exact consultation order.</p>
+    <h2>4. Medical Emergency Disclaimer</h2>
+    <p>D.I. Khan Care manages scheduled outpatient clinic appointments only and does not provide emergency medical care. In a life-threatening emergency, call Rescue 1122 or visit the nearest hospital emergency department immediately.</p>
+    <h2>5. Contact &amp; Support</h2>
+    <p><strong>Phone / WhatsApp:</strong> +92 370 0593073 &bull; <strong>Email:</strong> ncpa.cpl@yahoomail.com</p>"""
+    return _render_legal_page(
+        title="Terms of Service",
+        canonical_url="https://dikhancare.io/terms",
+        heading="Terms of Service",
+        body_html=body_html,
+    )
 
 # Check for production frontend bundle in frontend/dist
 frontend_dist = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "dist"))

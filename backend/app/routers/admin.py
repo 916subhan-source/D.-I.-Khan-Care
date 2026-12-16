@@ -528,7 +528,7 @@ async def delete_appointment_admin(
     if slot_id:
         await db.execute(
             update(DoctorSlot)
-            .where(DoctorSlot.id == slot_id, DoctorSlot.status == "booked", DoctorSlot.is_blocked == False)
+            .where(DoctorSlot.id == slot_id, DoctorSlot.status == "booked")
             .values(status="available")
         )
 
@@ -571,7 +571,7 @@ async def delete_all_doctor_appointments_admin(
     if slot_ids:
         await db.execute(
             update(DoctorSlot)
-            .where(DoctorSlot.id.in_(slot_ids), DoctorSlot.status == "booked", DoctorSlot.is_blocked == False)
+            .where(DoctorSlot.id.in_(slot_ids), DoctorSlot.status == "booked")
             .values(status="available")
         )
 

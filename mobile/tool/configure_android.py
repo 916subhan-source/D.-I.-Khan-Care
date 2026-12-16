@@ -13,15 +13,15 @@ from pathlib import Path
 ROLE_CONFIG = {
     "patient": {
         "package_id": "io.dikhancare.app",
-        "app_label": "D.I. Khan Care",
+        "app_label": "DIK Care",
     },
     "doctor": {
         "package_id": "io.dikhancare.doctor",
-        "app_label": "D.I. Khan Care Doctor",
+        "app_label": "DIK Doctor",
     },
     "assistant": {
         "package_id": "io.dikhancare.assistant",
-        "app_label": "D.I. Khan Care Assistant",
+        "app_label": "DIK Assist",
     },
 }
 

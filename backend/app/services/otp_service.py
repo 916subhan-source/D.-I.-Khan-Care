@@ -12,8 +12,17 @@ from typing import Tuple, Optional
 from app.core.config import settings
 from app.core.redis import redis_manager
 from app.core.security import hash_otp_code, verify_otp_code
+from app.services.booking_rule_service import normalize_phone_number
 
 logger = logging.getLogger("otp_service")
+
+PLAY_REVIEW_DEMO_PHONE_CORE = "3000009999"
+PLAY_REVIEW_DEMO_OTP = "482910"
+
+
+def is_play_review_demo_contact(contact: Optional[str]) -> bool:
+    """Return True for the dedicated Play Console reviewer demo number (+923000009999)."""
+    return normalize_phone_number(contact) == PLAY_REVIEW_DEMO_PHONE_CORE
 
 class OTPService:
     @staticmethod
@@ -38,6 +47,14 @@ class OTPService:
         import re
         clean_contact = re.sub(r"\D", "", contact) if contact else contact
         target_phone = (whatsapp_number or contact or "").strip()
+
+        if is_play_review_demo_contact(contact) or is_play_review_demo_contact(target_phone):
+            hashed_code = hash_otp_code(PLAY_REVIEW_DEMO_OTP)
+            await redis_manager.set_otp(contact, hashed_code, ttl_seconds=settings.OTP_TTL_SECONDS)
+            if clean_contact and clean_contact != contact:
+                await redis_manager.set_otp(clean_contact, hashed_code, ttl_seconds=settings.OTP_TTL_SECONDS)
+            logger.info("Issued fixed Play Console reviewer verification session for demo contact.")
+            return True, "Enter the 6-digit verification code provided in Play Console review instructions.", None
 
         # 1. Check rate limit
         within_limit = await redis_manager.check_and_increment_rate_limit(
@@ -125,6 +142,14 @@ class OTPService:
         """
         import re
         clean_contact = re.sub(r"\D", "", contact) if contact else contact
+        if is_play_review_demo_contact(contact):
+            if (code or "").strip() == PLAY_REVIEW_DEMO_OTP:
+                await redis_manager.delete_otp(contact)
+                if clean_contact:
+                    await redis_manager.delete_otp(clean_contact)
+                return True, "Verification successful."
+            return False, "Invalid 6-digit verification code for the reviewer demo account."
+
         stored_hash = await redis_manager.get_otp(contact)
         if not stored_hash and clean_contact and clean_contact != contact:
             stored_hash = await redis_manager.get_otp(clean_contact)

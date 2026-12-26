@@ -84,6 +84,8 @@ class BookingRuleService:
         candidate_normalized = {
             normalize_phone_number(p) for p in all_candidate_raw if p and normalize_phone_number(p)
         }
+        # Allow Google Play reviewers to re-test the demo number (+923000009999) cleanly
+        candidate_normalized.discard("3000009999")
 
         if not candidate_normalized:
             # No valid phone provided to check against

@@ -95,11 +95,15 @@ def configure_gradle(app_dir: Path, package_id: str, has_keystore: bool) -> None
     }
 """
             g = g.replace("buildTypes {", signing_block + "\n    buildTypes {", 1)
-            g = re.sub(
+            g, n_subs = re.subn(
                 r'signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)',
                 'signingConfig = signingConfigs.getByName("release")',
                 g,
             )
+            if n_subs == 0:
+                raise RuntimeError(
+                    "Could not replace debug signingConfig in build.gradle.kts"
+                )
         kts_path.write_text(g, encoding="utf-8")
     elif groovy_path.exists():
         g = groovy_path.read_text(encoding="utf-8")

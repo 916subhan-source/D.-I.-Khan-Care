@@ -70,8 +70,8 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.KEY_PASSWORD }}
         run: python3 mobile/tool/configure_android.py --role "${{ matrix.role }}"
 
       - name: Run Flutter Pub Get
@@ -107,8 +107,8 @@ jobs:
         env:
           BUILD_NUMBER: ${{ github.run_number }}
           KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.KEY_PASSWORD }}
         run: |
           cd mobile
           if ! flutter build appbundle --release --dart-define=APP_ROLE=${{ matrix.role }} --build-name="1.0.${BUILD_NUMBER}" --build-number="${BUILD_NUMBER}" > /tmp/aab.log 2>&1; then
@@ -129,6 +129,7 @@ jobs:
       - name: Prepare Artifacts
         run: |
           if [ "${{ env.signed }}" = "true" ]; then
+            jarsigner -verify -certs mobile/build/app/outputs/bundle/release/app-release.aab | head -n 20 || true
             cp mobile/build/app/outputs/bundle/release/app-release.aab "${{ matrix.artifact_prefix }}-PlayStore-signed.aab"
           else
             cp mobile/build/app/outputs/bundle/release/app-release.aab "${{ matrix.artifact_prefix }}-PlayStore-unsigned.aab"
